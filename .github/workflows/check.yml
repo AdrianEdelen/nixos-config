@@ -1,0 +1,20 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  flake-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: cachix/install-nix-action@v31
+
+      # Evaluates nixosConfigurations.avalanche and builds the checks in flake.nix
+      # (niri config validation, ACPI table compile).
+      - name: nix flake check
+        run: nix flake check --print-build-logs

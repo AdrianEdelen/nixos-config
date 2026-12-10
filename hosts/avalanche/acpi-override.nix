@@ -13,4 +13,7 @@ let
 in
 {
   boot.initrd.prepend = [ "${acpiTables}" ];
+
+  # Exposed so the flake's checks can build the tables on their own.
+  system.build.acpiOverrideTables = acpiTables;
 }

@@ -11,7 +11,7 @@
 | Preview package changes | `nvd diff /run/current-system ./result` | Lists package version changes and additions between the running system and the build. |
 | Update all inputs | `nix flake update` | Updates the locked version of every input in `flake.nix`. |
 | Update a single input | `nix flake update nixpkgs` | Updates only `nixpkgs`. Other inputs (e.g. `disko`) stay pinned. |
-| Validate the flake | `nix flake check` | Checks syntax and evaluates outputs without a full build. |
+| Validate the flake | `nix flake check` | Evaluates the system config, validates the generated niri config, and compiles the ACPI tables. CI runs the same on every push to `main` and on pull requests. |
 | Show flake outputs | `nix flake show` | Lists the exposed `nixosConfigurations`, `packages`, and `devShells`. |
 | Explore interactively | `nix repl`, then `:lf .` | Loads the flake with tab completion of its outputs (e.g. `nixosConfigurations.avalanche.…`). |
 | Remove old generations | `sudo nix-collect-garbage --delete-older-than 14d` | Frees `/nix/store` space. Old boot entries are removed on the next rebuild. |

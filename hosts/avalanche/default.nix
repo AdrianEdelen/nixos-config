@@ -62,6 +62,14 @@
     ];
   };
 
+  # Per-user config (dotfiles, user packages) via home-manager
+  home-manager = {
+    useGlobalPkgs = true;
+    useUserPackages = true;
+    backupFileExtension = "backup";
+    users.voidmethod = import ./home.nix;
+  };
+
   # Bare minimum functional Niri tools + git
   environment.systemPackages = with pkgs; [
     kitty

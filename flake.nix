@@ -11,17 +11,42 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, disko, sops-nix }: {
+  outputs = { self, nixpkgs, disko, sops-nix, home-manager }: {
     nixosConfigurations.avalanche = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
         disko.nixosModules.disko
         sops-nix.nixosModules.sops
+        home-manager.nixosModules.home-manager
         ./hosts/avalanche
       ];
     };
 
+    # Run with `nix flake check`. Also run by CI (.github/workflows/check.yml).
+    # nixosConfigurations are evaluated by `nix flake check` automatically;
+    # these add checks that need building.
+    checks.x86_64-linux =
+      let
+        avalanche = self.nixosConfigurations.avalanche;
+        pkgs = avalanche.pkgs;
+      in
+      {
+        # niri's own validator, run on the config.kdl home-manager generates.
+        avalanche-niri-config = pkgs.runCommand "avalanche-niri-config" {
+          nativeBuildInputs = [ pkgs.niri ];
+        } ''
+          niri validate -c ${avalanche.config.home-manager.users.voidmethod.xdg.configFile."niri/config.kdl".source}
+          touch $out
+        '';
+
+        # The extra ACPI tables compile.
+        avalanche-acpi-tables = avalanche.config.system.build.acpiOverrideTables;
+      };
   };
 }
