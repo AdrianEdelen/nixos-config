@@ -105,6 +105,18 @@ in
     };
   };
 
+  # Zen browser (Firefox-based; Firefox Sync and addons.mozilla.org work).
+  # From the zen-browser flake, "beta" = Zen's regular release channel.
+  programs.zen-browser = {
+    enable = true;
+    setAsDefaultBrowser = true;
+    policies = {
+      DisableAppUpdate = true; # updates come from `nix flake update`
+      DisableTelemetry = true;
+      DontCheckDefaultBrowser = true;
+    };
+  };
+
   programs.fuzzel = {
     enable = true;
     settings.main.font = "${monoFont.name}:size=${toString monoFont.size}";

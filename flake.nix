@@ -19,9 +19,14 @@
       url = "github:catppuccin/nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    zen-browser = {
+      url = "github:0xc000022070/zen-browser-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.home-manager.follows = "home-manager";
+    };
   };
 
-  outputs = { self, nixpkgs, disko, sops-nix, home-manager, catppuccin }: {
+  outputs = { self, nixpkgs, disko, sops-nix, home-manager, catppuccin, zen-browser }: {
     nixosConfigurations.avalanche = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
@@ -29,7 +34,12 @@
         sops-nix.nixosModules.sops
         home-manager.nixosModules.home-manager
         catppuccin.nixosModules.catppuccin
-        { home-manager.sharedModules = [ catppuccin.homeModules.catppuccin ]; }
+        {
+          home-manager.sharedModules = [
+            catppuccin.homeModules.catppuccin
+            zen-browser.homeModules.beta
+          ];
+        }
         ./hosts/avalanche
       ];
     };

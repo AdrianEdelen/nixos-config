@@ -82,12 +82,8 @@ Then commit, push, and `nh os switch`. The switch itself still asks for the old 
 
 ## TODO
 
-Quick fixes:
-
-
 Desktop:
 
-- [ ] Web browser.
 - [ ] Status bar: vertical, like the niri README screenshot (likely Waybar with the catppuccin theme).
 - [ ] Lock screen and idle: `Super+Alt+L` expects `swaylock`, which isn't installed; add idle lock/suspend.
 - [ ] Login screen nicer than ly (e.g. greetd + tuigreet).
