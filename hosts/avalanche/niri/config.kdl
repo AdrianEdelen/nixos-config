@@ -161,7 +161,7 @@ layout {
     // You can change how the focus ring looks.
     focus-ring {
         // Uncomment this line to disable the focus ring.
-        off
+        // off
 
         // How many logical pixels the ring extends out from the windows.
         width 4
@@ -352,9 +352,10 @@ window-rule {
     // block-out-from "screencast"
 }
 
-// Example: enable rounded corners for all windows.
-// (This example rule is commented out with a "/-" in front.)
-/-window-rule {
+// Rounded corners for all windows. niri clips the window to this radius and
+// draws the focus ring with the same rounding. Pairs with prefer-no-csd, so
+// apps don't draw their own (mismatched) rounded title bars.
+window-rule {
     geometry-corner-radius 12
     clip-to-geometry true
 }
