@@ -21,6 +21,7 @@
         sops-nix.nixosModules.sops
         ./disko.nix
         ./hardware-configuration.nix
+        ./acpi-override.nix
         ./configuration.nix
       ];
     };
