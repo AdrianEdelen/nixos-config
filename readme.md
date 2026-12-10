@@ -12,9 +12,12 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 | Test without a boot entry | `nh os test` | Activates immediately. A reboot returns to the previous generation. |
 | Apply on next boot | `nh os boot` | Adds a boot entry without changing the running system. |
 | Build without activating | `nh os build` | Builds and shows the package diff. |
+| List generations | `nh os info` | Shows the system generations with dates. |
+| Roll back | `nh os rollback` | Switches to the previous generation. Older generations can also be picked from the systemd-boot menu. |
 | Deploy from another machine | `nix run nixpkgs#nixos-rebuild -- switch --flake .#avalanche --target-host voidmethod@<ip> --sudo --ask-sudo-password` | Builds locally and copies the result to avalanche over SSH. Works from a non-NixOS host with Nix installed. |
 | Update all inputs | `nix flake update` | Updates the locked version of every input in `flake.nix`. |
 | Update a single input | `nix flake update nixpkgs` | Updates only `nixpkgs`. Other inputs (e.g. `disko`) stay pinned. |
+| Change the wallpaper | `nix store prefetch-file --name wallpaper <url>` | Downloads the image and prints its hash. Put the URL and hash in `hosts/avalanche/home.nix`, then rebuild and log out and back in. The URL must point directly at the image file. |
 | Validate the flake | `nix flake check` | Evaluates the system config, validates the generated niri config, and compiles the ACPI tables. CI runs the same on every push to `main` and on pull requests. |
 | Show flake outputs | `nix flake show` | Lists the exposed `nixosConfigurations` and `checks`. |
 | Explore the config interactively | `nh os repl` | Opens a Nix REPL with the system configuration loaded (e.g. `config.services.openssh.enable`). |

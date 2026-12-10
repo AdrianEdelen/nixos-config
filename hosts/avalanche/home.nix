@@ -2,7 +2,14 @@
 { pkgs, ... }:
 
 let
-  wallpaper = pkgs.nixos-artwork.wallpapers.nineish-dark-gray.gnomeFilePath;
+  # Downloaded at build time; only the URL and hash live in the repo.
+  # To change it: nix store prefetch-file --name wallpaper <url>
+  # then paste the URL and the printed hash here.
+  wallpaper = pkgs.fetchurl {
+    name = "wallpaper"; # fixed name: Nix rejects some characters found in URLs
+    url = "https://www.nasa.gov/wp-content/uploads/2026/03/a-glowing-launch-%E2%80%93-desktop-%E2%80%93-image-only.png";
+    hash = "sha256-b/zgkpQKVkyxGqi3YrcwVAmJe7xV4JR8JTY93YbajHc=";
+  };
 in
 {
   home.stateVersion = "26.05";

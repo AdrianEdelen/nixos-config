@@ -267,7 +267,8 @@ layout {
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// Wallpaper. The swaybg and image placeholders are replaced with Nix store paths by home.nix.
+// Wallpaper. The swaybg and image placeholders are replaced with Nix store
+// paths by home.nix, which also sets the image URL.
 spawn-at-startup "@swaybg@" "-m" "fill" "-i" "@wallpaper@"
 
 // Show the wallpaper behind workspaces in the overview (Mod+O) as well.
