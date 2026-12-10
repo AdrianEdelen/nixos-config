@@ -4,18 +4,53 @@
 
 | Action | Command | Notes |
 | --- | --- | --- |
-| Apply local config changes | `sudo nixos-rebuild switch --flake .#thinkpad` | Builds, activates, and adds a bootloader entry. |
-| Test without a boot entry | `sudo nixos-rebuild test --flake .#thinkpad` | Activates immediately. A reboot returns to the previous generation. |
-| Build without activating | `nixos-rebuild build --flake .#thinkpad` | Creates a `./result` symlink in the current directory. |
-| Deploy from the remote repo | `sudo nixos-rebuild switch --no-write-lock-file --flake github:<user>/<repo>#thinkpad` | Builds from GitHub directly. No local clone required. |
+| Apply local config changes | `sudo nixos-rebuild switch --flake .#avalanche` | Builds, activates, and adds a bootloader entry. |
+| Test without a boot entry | `sudo nixos-rebuild test --flake .#avalanche` | Activates immediately. A reboot returns to the previous generation. |
+| Build without activating | `nixos-rebuild build --flake .#avalanche` | Creates a `./result` symlink in the current directory. |
+| Deploy from the remote repo | `sudo nixos-rebuild switch --no-write-lock-file --flake github:<user>/<repo>#avalanche` | Builds from GitHub directly. No local clone required. |
 | Preview package changes | `nvd diff /run/current-system ./result` | Lists package version changes and additions between the running system and the build. |
 | Update all inputs | `nix flake update` | Updates the locked version of every input in `flake.nix`. |
 | Update a single input | `nix flake update nixpkgs` | Updates only `nixpkgs`. Other inputs (e.g. `disko`) stay pinned. |
 | Validate the flake | `nix flake check` | Checks syntax and evaluates outputs without a full build. |
 | Show flake outputs | `nix flake show` | Lists the exposed `nixosConfigurations`, `packages`, and `devShells`. |
-| Explore interactively | `nix repl`, then `:lf .` | Loads the flake with tab completion of its outputs (e.g. `nixosConfigurations.thinkpad.…`). |
+| Explore interactively | `nix repl`, then `:lf .` | Loads the flake with tab completion of its outputs (e.g. `nixosConfigurations.avalanche.…`). |
 | Remove old generations | `sudo nix-collect-garbage --delete-older-than 14d` | Frees `/nix/store` space. Old boot entries are removed on the next rebuild. |
-| Initial bare-metal install | `sudo nix run github:nix-community/nixos-anywhere -- --flake .#thinkpad root@<ip>` | Run from another machine (e.g. the Bazzite-DX desktop). Partitions the disk with disko and installs NixOS. |
+
+## Initial Install (nixos-anywhere)
+
+Run from another machine with Nix installed (e.g. the Bazzite-DX desktop). The target must be reachable over SSH as root or as a user with passwordless `sudo`. It can be booted into the NixOS installer ISO (log in as `nixos` and set a password with `passwd`), or it can run any existing Linux, which nixos-anywhere replaces via kexec. Kexec requires Secure Boot to be disabled.
+
+**Warning:** disko wipes the disk set in `disko.nix` (`/dev/nvme0n1`). Confirm the device name with `lsblk` on the target first.
+
+1. Generate the host SSH key outside the repo. sops-nix decrypts `secrets.yaml` with this key, so it must never be committed.
+
+   ```sh
+   extra=$(mktemp -d)
+   chmod 755 "$extra"
+   install -d -m 755 "$extra/etc/ssh"
+   ssh-keygen -t ed25519 -N "" -C "root@avalanche" -f "$extra/etc/ssh/ssh_host_ed25519_key"
+   ```
+
+   The directory passed to `--extra-files` is copied to `/` on the target, so the key lands at `/etc/ssh/ssh_host_ed25519_key`, owned by root.
+
+2. Add the key's age recipient to `.sops.yaml` (the `&avalanche` entry), then re-encrypt the secrets. Re-encrypting needs one of the YubiKeys.
+
+   ```sh
+   nix run nixpkgs#ssh-to-age -- -i "$extra/etc/ssh/ssh_host_ed25519_key.pub"
+   sops updatekeys secrets.yaml
+   ```
+
+3. Install. `--generate-hardware-config` writes the detected hardware into `./hardware-configuration.nix` before the build.
+
+   ```sh
+   nix run github:nix-community/nixos-anywhere -- --flake .#avalanche \
+     --generate-hardware-config nixos-generate-config ./hardware-configuration.nix \
+     --extra-files "$extra" <user>@<target-ip>
+   ```
+
+4. Commit `hardware-configuration.nix`, `.sops.yaml`, and `secrets.yaml`. Delete `$extra`; the key now lives only on the target.
+
+Skip steps 1–2 if the key generated for the current `.sops.yaml` recipient still exists, and pass its directory as `--extra-files`.
 
 ## TODO
 
@@ -30,7 +65,7 @@
 Target pipeline, running on GitHub Actions or Forgejo Actions:
 
 1. **Scheduled update PR:** A weekly cron job runs `nix flake update` on a new branch and commits the updated `flake.lock`. The schedule leaves a 24–48 hour buffer against zero-day supply-chain compromises on `nixos-unstable`.
-2. **Build and closure diff:** CI builds the system derivation (`nix build .#nixosConfigurations.thinkpad.config.system.build.toplevel`) and runs `nvd diff` against the closure from `main` to produce a list of package changes.
+2. **Build and closure diff:** CI builds the system derivation (`nix build .#nixosConfigurations.avalanche.config.system.build.toplevel`) and runs `nvd diff` against the closure from `main` to produce a list of package changes.
 3. **AI triage and tiered auto-merge:** An LLM step (`gemini-3.1-flash-lite` or `gemini-3.5-flash-lite`, via `run-gemini-cli` or the API) reviews the `nvd diff` output and the upstream commit titles.
    - **Auto-merge** when the CI build passes, every version bump is patch or minor, and the closure has no new packages or changed upstream `src` URLs.
    - **Hold for manual review** when a dependency is added, a `src` URL changes, or a core component (`linux`, `systemd`, `openssh`, `sudo`) changes major version. The LLM posts a summary on the PR and auto-merge is blocked.
