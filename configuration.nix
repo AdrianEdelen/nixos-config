@@ -9,6 +9,9 @@
   services.udev.packages = [ pkgs.yubikey-personalization ];
   services.pcscd.enable = true;
 
+  # Firmware updates (BIOS, EC, etc.) via LVFS: `fwupdmgr refresh && fwupdmgr update`
+  services.fwupd.enable = true;
+
   services.openssh = {
     enable = true;
     settings = {
