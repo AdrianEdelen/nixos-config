@@ -32,6 +32,14 @@
   programs.niri.enable = true;
   services.displayManager.ly.enable = true;
 
+  # nh: rebuild with `nh os switch`, weekly cleanup of old generations
+  programs.nh = {
+    enable = true;
+    flake = "github:AdrianEdelen/nixos-config";
+    clean.enable = true;
+    clean.extraArgs = "--keep-since 14d --keep 5";
+  };
+
   # Flakes + unfree packages
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nixpkgs.config.allowUnfree = true;
@@ -52,7 +60,6 @@
   environment.systemPackages = with pkgs; [
     kitty
     fuzzel
-    waybar
     git
   ];
 
