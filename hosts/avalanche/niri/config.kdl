@@ -110,6 +110,11 @@ input {
 // Find more information on the wiki:
 // https://niri-wm.github.io/niri/Configuration:-Layout
 layout {
+    // Transparent workspaces, so the wallpaper in the backdrop (see the
+    // layer-rule below) shows behind windows and stays put when switching
+    // workspaces.
+    background-color "transparent"
+
     // Set gaps around windows in logical pixels.
     gaps 16
 
@@ -271,7 +276,8 @@ layout {
 // paths by home.nix, which also sets the image URL.
 spawn-at-startup "@swaybg@" "-m" "fill" "-i" "@wallpaper@"
 
-// Show the wallpaper behind workspaces in the overview (Mod+O) as well.
+// Put the wallpaper in the backdrop, behind all workspaces. Needs the
+// transparent layout background-color above to be visible outside the overview.
 layer-rule {
     match namespace="^wallpaper$"
     place-within-backdrop true
