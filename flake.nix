@@ -20,6 +20,7 @@
         disko.nixosModules.disko
         sops-nix.nixosModules.sops
         ./disko.nix
+        ./hardware-configuration.nix
         ./configuration.nix
       ];
     };
