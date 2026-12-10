@@ -50,10 +50,18 @@
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
   nixpkgs.config.allowUnfree = true;
 
+  # fish must be enabled system-wide (not only in home-manager) when it's a
+  # login shell, so NixOS sets up PATH and the environment for it.
+  programs.fish.enable = true;
+
+  # Needed for home-manager's dconf settings (GTK dark mode).
+  programs.dconf.enable = true;
+
   # User setup
   users.mutableUsers = false;
   users.users.voidmethod = {
     isNormalUser = true;
+    shell = pkgs.fish;
     extraGroups = [ "wheel" "networkmanager" ];
     hashedPasswordFile = config.sops.secrets.PASSWORD_HASH.path;
     openssh.authorizedKeys.keys = [
@@ -70,10 +78,8 @@
     users.voidmethod = import ./home.nix;
   };
 
-  # Bare minimum functional Niri tools + git
+  # System-wide tools. Terminal and launcher are installed per user in home.nix.
   environment.systemPackages = with pkgs; [
-    kitty
-    fuzzel
     git
   ];
 

@@ -15,15 +15,21 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    catppuccin = {
+      url = "github:catppuccin/nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs, disko, sops-nix, home-manager }: {
+  outputs = { self, nixpkgs, disko, sops-nix, home-manager, catppuccin }: {
     nixosConfigurations.avalanche = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
         disko.nixosModules.disko
         sops-nix.nixosModules.sops
         home-manager.nixosModules.home-manager
+        catppuccin.nixosModules.catppuccin
+        { home-manager.sharedModules = [ catppuccin.homeModules.catppuccin ]; }
         ./hosts/avalanche
       ];
     };
