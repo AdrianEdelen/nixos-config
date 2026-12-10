@@ -20,7 +20,7 @@
 
 Run from another machine with Nix installed (e.g. the Bazzite-DX desktop). The target must be reachable over SSH as root or as a user with passwordless `sudo`. It can be booted into the NixOS installer ISO (log in as `nixos` and set a password with `passwd`), or it can run any existing Linux, which nixos-anywhere replaces via kexec. Kexec requires Secure Boot to be disabled.
 
-**Warning:** disko wipes the disk set in `disko.nix` (`/dev/nvme0n1`). Confirm the device name with `lsblk` on the target first.
+**Warning:** disko wipes the disk set in `hosts/avalanche/disko.nix` (`/dev/nvme0n1`). Confirm the device name with `lsblk` on the target first.
 
 1. Generate the host SSH key outside the repo. sops-nix decrypts `secrets.yaml` with this key, so it must never be committed.
 
@@ -40,15 +40,15 @@ Run from another machine with Nix installed (e.g. the Bazzite-DX desktop). The t
    sops updatekeys secrets.yaml
    ```
 
-3. Install. `--generate-hardware-config` writes the detected hardware into `./hardware-configuration.nix` before the build.
+3. Install. `--generate-hardware-config` writes the detected hardware into `hosts/avalanche/hardware-configuration.nix` before the build.
 
    ```sh
    nix run github:nix-community/nixos-anywhere -- --flake .#avalanche \
-     --generate-hardware-config nixos-generate-config ./hardware-configuration.nix \
+     --generate-hardware-config nixos-generate-config ./hosts/avalanche/hardware-configuration.nix \
      --extra-files "$extra" <user>@<target-ip>
    ```
 
-4. Commit `hardware-configuration.nix`, `.sops.yaml`, and `secrets.yaml`. Delete `$extra`; the key now lives only on the target.
+4. Commit `hosts/avalanche/hardware-configuration.nix`, `.sops.yaml`, and `secrets.yaml`. Delete `$extra`; the key now lives only on the target.
 
 Skip steps 1–2 if the key generated for the current `.sops.yaml` recipient still exists, and pass its directory as `--extra-files`.
 

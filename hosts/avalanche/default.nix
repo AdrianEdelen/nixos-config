@@ -1,8 +1,14 @@
 { config, pkgs, ... }:
 
 {
+  imports = [
+    ./hardware-configuration.nix
+    ./disko.nix
+    ./acpi-override.nix
+  ];
+
   #sops and encryption configuration
-  sops.defaultSopsFile = ./secrets.yaml;
+  sops.defaultSopsFile = ../../secrets.yaml;
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   sops.secrets.PASSWORD_HASH.neededForUsers = true;
 

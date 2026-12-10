@@ -19,10 +19,7 @@
       modules = [
         disko.nixosModules.disko
         sops-nix.nixosModules.sops
-        ./disko.nix
-        ./hardware-configuration.nix
-        ./acpi-override.nix
-        ./configuration.nix
+        ./hosts/avalanche
       ];
     };
 
