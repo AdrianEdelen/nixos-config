@@ -18,6 +18,17 @@ in
     claude-code
   ];
 
+  programs.kitty = {
+    enable = true;
+    settings = {
+      # Close windows without asking, even with a program running.
+      confirm_os_window_close = 0;
+      # No kitty-drawn title bar (niri's prefer-no-csd covers most apps;
+      # this makes sure for kitty).
+      hide_window_decorations = "yes";
+    };
+  };
+
   # niri config, with store paths filled in for the wallpaper.
   xdg.configFile."niri/config.kdl".text =
     builtins.replaceStrings
