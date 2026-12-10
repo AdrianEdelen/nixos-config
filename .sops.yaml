@@ -1,0 +1,11 @@
+keys:
+  - &yk1 age1yubikey1q0hlpj5m4je3t3ae9y4cvh5vqn00llmgktfrqwr5eareg7kz3lkc7dlxu57
+  - &yk2 age1yubikey1q2c7s9cclfaar0k2q2nhc5c4zrxazylu7xljqqkzl56lh4twcqscv86dx0l
+  - &avalanche age1236fen7w0te88q849akjl9vemla7gsmsq2s0gyr0565kevhpksvs9sduq8
+creation_rules:
+  - path_regex: secrets\.yaml$
+    key_groups:
+      - age:
+          - *yk1
+          - *yk2
+          - *avalanche

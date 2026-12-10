@@ -1,0 +1,57 @@
+{ config, pkgs, ... }:
+
+{
+  #sops and encryption configuration
+  sops.defaultSopsFile = ./secrets.yaml;
+  sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
+  sops.secrets.PASSWORD_HASH.neededForUsers = true;
+
+  services.udev.packages = [ pkgs.yubikey-personalization ];
+  services.pcscd.enable = true;
+
+  services.openssh = {
+    enable = true;
+    settings = {
+      PasswordAuthentication = false;
+      KbdInteractiveAuthentication = false;
+    };
+  };
+
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.efi.canTouchEfiVariables = true;
+
+  networking.hostName = "avalanche";
+  networking.networkmanager.enable = true;
+
+  time.timeZone = "America/New_York";
+
+  # Niri + minimal login screen
+  programs.niri.enable = true;
+  services.displayManager.ly.enable = true;
+
+  # Flakes + unfree packages
+  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nixpkgs.config.allowUnfree = true;
+
+  # User setup
+  users.mutableUsers = false;
+  users.users.voidmethod = {
+    isNormalUser = true;
+    extraGroups = [ "wheel" "networkmanager" ];
+    hashedPasswordFile = config.sops.secrets.PASSWORD_HASH.path;
+    openssh.authorizedKeys.keys = [
+      "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIKiaW3UoKL485P5KoKMr2ZQryPy+encWf+tn9qBktJbpAAAADXNzaDp5dWJpa2V5LTI="
+      "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIOcfjDN9OUA9vBmC0MpdKwpJbSN7xQDVSp5egCRHaT1wAAAADXNzaDp5dWJpa2V5LTE="
+    ];
+  };
+
+  # Bare minimum functional Niri tools + git
+  environment.systemPackages = with pkgs; [
+    kitty
+    fuzzel
+    waybar
+    git
+  ];
+
+  system.stateVersion = "26.05";
+}
