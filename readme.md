@@ -17,6 +17,12 @@
 | Remove old generations | `sudo nix-collect-garbage --delete-older-than 14d` | Frees `/nix/store` space. Old boot entries are removed on the next rebuild. |
 | Initial bare-metal install | `sudo nix run github:nix-community/nixos-anywhere -- --flake .#thinkpad root@<ip>` | Run from another machine (e.g. the Bazzite-DX desktop). Partitions the disk with disko and installs NixOS. |
 
+## TODO
+
+- [ ] Investigate greetd + tuigreet as the login manager.
+- [ ] Investigate interactive PAM prompts.
+- [ ] Investigate YubiKey + PIN-only login (no password).
+
 ## Planned: Automated Flake Updates
 
 > **Status: not implemented.** This section records a planned design for future reference. None of it exists in the repo yet.
