@@ -2,19 +2,24 @@
 
 ## Command Reference
 
+On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config`, and the configuration is picked by hostname. `nh` commands with no flake argument use that repo. Pass `.` to use a local checkout instead.
+
 | Action | Command | Notes |
 | --- | --- | --- |
-| Apply local config changes | `sudo nixos-rebuild switch --flake .#avalanche` | Builds, activates, and adds a bootloader entry. |
-| Test without a boot entry | `sudo nixos-rebuild test --flake .#avalanche` | Activates immediately. A reboot returns to the previous generation. |
-| Build without activating | `nixos-rebuild build --flake .#avalanche` | Creates a `./result` symlink in the current directory. |
-| Deploy from the remote repo | `sudo nixos-rebuild switch --no-write-lock-file --flake github:<user>/<repo>#avalanche` | Builds from GitHub directly. No local clone required. |
-| Preview package changes | `nvd diff /run/current-system ./result` | Lists package version changes and additions between the running system and the build. |
+| Apply the latest config from GitHub | `nh os switch` | Fetches the repo, shows the package diff, then builds and activates. Add `-- --refresh` right after a push so Nix doesn't reuse a cached copy. |
+| Apply a local checkout | `nh os switch .` | Run from the repo root. Includes uncommitted changes to tracked files. |
+| Review changes before applying | `nh os switch --ask` | Shows the package diff and asks for confirmation before activating. |
+| Test without a boot entry | `nh os test` | Activates immediately. A reboot returns to the previous generation. |
+| Apply on next boot | `nh os boot` | Adds a boot entry without changing the running system. |
+| Build without activating | `nh os build` | Builds and shows the package diff. |
+| Deploy from another machine | `nix run nixpkgs#nixos-rebuild -- switch --flake .#avalanche --target-host voidmethod@<ip> --sudo --ask-sudo-password` | Builds locally and copies the result to avalanche over SSH. Works from a non-NixOS host with Nix installed. |
 | Update all inputs | `nix flake update` | Updates the locked version of every input in `flake.nix`. |
 | Update a single input | `nix flake update nixpkgs` | Updates only `nixpkgs`. Other inputs (e.g. `disko`) stay pinned. |
 | Validate the flake | `nix flake check` | Evaluates the system config, validates the generated niri config, and compiles the ACPI tables. CI runs the same on every push to `main` and on pull requests. |
-| Show flake outputs | `nix flake show` | Lists the exposed `nixosConfigurations`, `packages`, and `devShells`. |
-| Explore interactively | `nix repl`, then `:lf .` | Loads the flake with tab completion of its outputs (e.g. `nixosConfigurations.avalanche.…`). |
-| Remove old generations | `sudo nix-collect-garbage --delete-older-than 14d` | Frees `/nix/store` space. Old boot entries are removed on the next rebuild. |
+| Show flake outputs | `nix flake show` | Lists the exposed `nixosConfigurations` and `checks`. |
+| Explore the config interactively | `nh os repl` | Opens a Nix REPL with the system configuration loaded (e.g. `config.services.openssh.enable`). |
+| Search packages | `nh search <query>` | Searches nixpkgs from the terminal. |
+| Remove old generations | `nh clean all --keep-since 14d --keep 5` | Also runs automatically every week (`programs.nh.clean`). Old boot entries are removed on the next rebuild. |
 
 ## Initial Install (nixos-anywhere)
 
@@ -69,4 +74,4 @@ Target pipeline, running on GitHub Actions or Forgejo Actions:
 3. **AI triage and tiered auto-merge:** An LLM step (`gemini-3.1-flash-lite` or `gemini-3.5-flash-lite`, via `run-gemini-cli` or the API) reviews the `nvd diff` output and the upstream commit titles.
    - **Auto-merge** when the CI build passes, every version bump is patch or minor, and the closure has no new packages or changed upstream `src` URLs.
    - **Hold for manual review** when a dependency is added, a `src` URL changes, or a core component (`linux`, `systemd`, `openssh`, `sudo`) changes major version. The LLM posts a summary on the PR and auto-merge is blocked.
-4. **Deployment on the ThinkPad:** `flake.lock` is never modified locally. The machine only pulls and switches to the state locked in the repo (`--no-write-lock-file`).
+4. **Deployment on the ThinkPad:** `flake.lock` is never modified locally. The machine only applies the state locked in the repo with `nh os switch`, which fetches from GitHub and never writes `flake.lock`.
