@@ -48,6 +48,9 @@
 
   # Flakes + unfree packages
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  # Always check GitHub for the latest commit (default caches refs for 1h),
+  # so `nh os switch` right after a push builds that push.
+  nix.settings.tarball-ttl = 0;
   nixpkgs.config.allowUnfree = true;
 
   # fish must be enabled system-wide (not only in home-manager) when it's a

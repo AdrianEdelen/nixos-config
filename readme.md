@@ -6,7 +6,7 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 
 | Action | Command | Notes |
 | --- | --- | --- |
-| Apply the latest config from GitHub | `nh os switch` | Fetches the repo, shows the package diff, then builds and activates. Add `-- --refresh` right after a push so Nix doesn't reuse a cached copy. |
+| Apply the latest config from GitHub | `nh os switch` | Fetches the repo, shows the package diff, then builds and activates. Always fetches the latest commit (`tarball-ttl = 0`). |
 | Apply a local checkout | `nh os switch .` | Run from the repo root. Includes uncommitted changes to tracked files. |
 | Review changes before applying | `nh os switch --ask` | Shows the package diff and asks for confirmation before activating. |
 | Test without a boot entry | `nh os test` | Activates immediately. A reboot returns to the previous generation. |
@@ -60,11 +60,47 @@ Run from another machine with Nix installed (e.g. the Bazzite-DX desktop). The t
 
 Skip steps 1–2 if the key generated for the current `.sops.yaml` recipient still exists, and pass its directory as `--extra-files`.
 
+## Secrets (sops)
+
+`secrets.yaml` is encrypted for the recipients in `.sops.yaml`: both YubiKeys and avalanche's host SSH key (as an age key). Editing needs a YubiKey; inside a container, load the plugin too: `nix-shell -p sops age-plugin-yubikey`.
+
+**Change the login password.** `users.mutableUsers = false`, so `passwd` changes are overwritten; the password only comes from `PASSWORD_HASH`.
+
+```sh
+mkpasswd -m yescrypt                                        # prints the new $y$… hash
+sops set secrets.yaml '["PASSWORD_HASH"]' '"<hash>"'        # single quotes keep the $ intact
+```
+
+Then commit, push, and `nh os switch`. The switch itself still asks for the old password; the new one applies from then on.
+
+**If a recipient key leaks or is lost** (host key, age key, YubiKey):
+
+1. Remove it from `.sops.yaml` (add a replacement if needed).
+2. `sops updatekeys -y secrets.yaml && sops rotate -i secrets.yaml`. `updatekeys` changes who can unlock the file; `rotate` replaces the data key, which the leaked key can still recover from old copies in git history.
+3. Change every secret value in the file at its source (passwords, tokens), then store the new values. Steps 1–2 only protect future versions; anything in past versions is exposed.
+4. Optionally scrub git history. Once the values are changed, old copies only contain dead secrets.
+
 ## TODO
 
-- [ ] Investigate greetd + tuigreet as the login manager.
-- [ ] Investigate interactive PAM prompts.
-- [ ] Investigate YubiKey + PIN-only login (no password).
+Quick fixes:
+
+
+Desktop:
+
+- [ ] Web browser.
+- [ ] Status bar: vertical, like the niri README screenshot (likely Waybar with the catppuccin theme).
+- [ ] Lock screen and idle: `Super+Alt+L` expects `swaylock`, which isn't installed; add idle lock/suspend.
+- [ ] Login screen nicer than ly (e.g. greetd + tuigreet).
+- [ ] Faster authentication for sudo and unlock: fingerprint (fprintd; Synaptics `06cb:00bd` reader) and/or YubiKey touch + PIN (pam_u2f).
+- [ ] Interactive PAM prompts in the greeter; YubiKey + PIN-only login (no password).
+- [ ] Screenshot QoL: niri has `Print` / `Ctrl+Print` / `Alt+Print` built in; add region-to-clipboard and tune the save path.
+
+Later:
+
+- [ ] Try Iosevka Nerd Font (`monoFont` in `hosts/avalanche/home.nix`).
+- [ ] Video wallpaper (mpvpaper).
+- [ ] Evaluate a desktop shell (Noctalia, DankMaterialShell) as an alternative to separate bar/notifications/launcher.
+- [ ] Full system build in CI (currently evaluation and checks only).
 
 ## Planned: Automated Flake Updates
 
