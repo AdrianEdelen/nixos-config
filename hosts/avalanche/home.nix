@@ -32,6 +32,10 @@ in
   home.packages = with pkgs; [
     claude-code
     monoFont.package
+    signal-desktop
+    protonmail-desktop
+    proton-pass
+    fluxer-bin
   ];
 
   # --- Theme -----------------------------------------------------------------
@@ -129,9 +133,27 @@ in
     # binary cache and would compile from source. Use nixpkgs' prebuilt one.
     package = pkgs.noctalia;
     settings = {
+      # Styling: compact, sharp-edged and monospace rather than big and soft.
+      accessibility.ui_scale = 0.9;
       shell = {
         telemetry_enabled = false;
         polkit_agent = true; # password prompts for apps that need admin rights
+        corner_radius_scale = 0.2; # 0 = square, 1 = Noctalia's default
+        font_family = monoFont.name;
+        circular_avatar = false;
+        shadow.alpha = 0.25;
+        panel = {
+          transparency_mode = "soft"; # solid | soft | glass
+          shadow = false;
+          border_width = 1.0;
+        };
+        launcher.compact = true;
+      };
+      notification.background_opacity = 0.92;
+      osd.background_opacity = 0.92;
+      lockscreen = {
+        transition = [ "crt" "pixel" "stripes" "wipe" ];
+        edge_smoothness = 0.0;
       };
       theme = {
         mode = "dark";
@@ -145,6 +167,12 @@ in
       bar.main = {
         position = "left";
         margin_ends = 10; # nearly full height (default leaves 180px each end)
+        margin_edge = 6;
+        thickness = 30;
+        padding = 8;
+        radius = 4;
+        shadow = false;
+        background_opacity = 0.92;
       };
       # Workspaces as plain pills (no numbers); the active one is longer.
       widget.workspaces.show_labels = false;

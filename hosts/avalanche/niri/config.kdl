@@ -116,7 +116,7 @@ layout {
     background-color "transparent"
 
     // Set gaps around windows in logical pixels.
-    gaps 16
+    gaps 8
 
     // When to center a column when changing focus, options are:
     // - "never", default behavior, focusing an off-screen column will keep at the left
@@ -277,6 +277,20 @@ layout {
 // wallpaper. Configured in home.nix (programs.noctalia).
 spawn-at-startup "noctalia"
 
+// Always-open apps. Named workspaces always exist and come first, in this order
+// (Mod+1 = code, Mod+2 = comms); ordinary dynamic workspaces follow them.
+// Electron apps get --password-store so they keep secrets in the login keyring
+// (they don't recognise niri as a desktop and may otherwise fall back or ask).
+workspace "code"
+workspace "comms"
+spawn-at-startup "kitty"
+spawn-at-startup "code"
+spawn-at-startup "zen-beta"
+spawn-at-startup "signal-desktop" "--password-store=gnome-libsecret"
+spawn-at-startup "proton-mail" "--password-store=gnome-libsecret"
+spawn-at-startup "proton-pass" "--password-store=gnome-libsecret"
+spawn-at-startup "fluxer-bin" "--password-store=gnome-libsecret"
+
 // Put Noctalia's wallpaper in the backdrop, behind all workspaces, so it stays
 // put when switching workspaces. Needs the transparent layout background-color
 // above to be visible outside the overview.
@@ -293,10 +307,28 @@ window-rule {
     default-window-height { fixed 920; }
 }
 
-// VS Code opens at full width (gaps kept; Mod+R or Mod+F to change it).
+// VS Code opens on "code" at full width (gaps kept; Mod+R or Mod+F to change it).
 window-rule {
     match app-id="(?i)^code$"
+    open-on-workspace "code"
     open-maximized true
+}
+
+// The terminal and browser started at login go to "code"; ones opened later
+// stay on whatever workspace you're on.
+window-rule {
+    match app-id="^kitty$" at-startup=true
+    match app-id="(?i)^zen" at-startup=true
+    open-on-workspace "code"
+}
+
+// Chat, mail and passwords always open on "comms".
+window-rule {
+    match app-id="(?i)^signal"
+    match app-id="(?i)proton.?mail"
+    match app-id="(?i)proton.?pass"
+    match app-id="(?i)fluxer"
+    open-on-workspace "comms"
 }
 
 debug {
@@ -377,7 +409,7 @@ window-rule {
 // draws the focus ring with the same rounding. Pairs with prefer-no-csd, so
 // apps don't draw their own (mismatched) rounded title bars.
 window-rule {
-    geometry-corner-radius 12
+    geometry-corner-radius 4
     clip-to-geometry true
 }
 

@@ -64,7 +64,7 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 
 | Keys | Action |
 | --- | --- |
-| `Mod+1` … `Mod+9` | Go to workspace |
+| `Mod+1` … `Mod+9` | Go to workspace. `Mod+1` is always "code" (kitty, VS Code, Zen) and `Mod+2` "comms" (Signal, Proton Mail, Proton Pass, Fluxer); their apps open at login. |
 | `Mod+Ctrl+1` … `Mod+Ctrl+9` | Move column to workspace |
 | `Mod+Page_Up` / `Mod+Page_Down` (or `Mod+I` / `Mod+U`) | Workspace above / below |
 | `Mod+Ctrl+Page_Up` / `Mod+Ctrl+Page_Down` | Move column to workspace above / below |
