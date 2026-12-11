@@ -31,6 +31,18 @@
 
   networking.hostName = "avalanche";
 
+  # Tap Super alone to open the launcher (like COSMIC/GNOME). keyd remaps below
+  # niri: a quick tap of left Super sends Super+Space (Noctalia's launcher);
+  # holding it past 200ms, or pressing another key with it, makes it a normal
+  # Super. The timeout keeps Super+mouse-drag from opening the launcher.
+  services.keyd = {
+    enable = true;
+    keyboards.default = {
+      ids = [ "*" ];
+      settings.main.leftmeta = "overloadt2(meta, M-space, 200)";
+    };
+  };
+
   # Services Noctalia uses for its battery, Bluetooth and power-profile widgets.
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;

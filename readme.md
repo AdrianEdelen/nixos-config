@@ -24,6 +24,63 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 | Search packages | `nh search <query>` | Searches nixpkgs from the terminal. |
 | Remove old generations | `nh clean all --keep-since 14d --keep 5` | Also runs automatically every week (`programs.nh.clean`). Old boot entries are removed on the next rebuild. |
 
+## Keyboard Shortcuts
+
+`Mod` is the Super (Windows) key. `Mod+Shift+/` shows niri's shortcut overlay at any time.
+
+**Apps and shell**
+
+| Keys | Action |
+| --- | --- |
+| Tap `Super` alone | Launcher (keyd sends `Mod+Space`; holding Super or combining it with another key works as normal) |
+| `Mod+Space` | Launcher (Noctalia) |
+| `Mod+D` | Launcher (fuzzel) |
+| `Mod+T` | Terminal (kitty) |
+| `Mod+S` | Control center: Wi-Fi, Bluetooth, audio, power profiles |
+| `Mod+Shift+,` | Noctalia settings |
+| `Alt+Tab` / `Alt+Shift+Tab` | Window switcher |
+| `Super+Alt+L` | Lock screen |
+| `Mod+Shift+E` | Quit niri (log out) |
+
+**Windows and columns** (niri lays windows out as columns on a horizontal strip)
+
+| Keys | Action |
+| --- | --- |
+| `Mod+Left` / `Mod+Right` (or `Mod+H` / `Mod+L`) | Focus column left / right |
+| `Mod+Up` / `Mod+Down` (or `Mod+K` / `Mod+J`) | Focus window above / below in a column |
+| `Mod+Ctrl+` arrows (or `H`/`J`/`K`/`L`) | Move column / window |
+| `Mod+Home` / `Mod+End` | First / last column |
+| `Mod+Q` | Close window |
+| `Mod+R` / `Mod+Shift+R` | Cycle column width presets |
+| `Mod+-` / `Mod+=` | Column width −/+ 10% |
+| `Mod+F` | Maximize column |
+| `Mod+Shift+F` | Fullscreen window |
+| `Mod+C` | Center column |
+| `Mod+[` / `Mod+]` | Pull window into / push out of the neighbouring column |
+| `Mod+W` | Toggle tabbed column |
+| `Mod+V` | Toggle floating |
+
+**Workspaces** (stacked vertically, per monitor)
+
+| Keys | Action |
+| --- | --- |
+| `Mod+1` … `Mod+9` | Go to workspace |
+| `Mod+Ctrl+1` … `Mod+Ctrl+9` | Move column to workspace |
+| `Mod+Page_Up` / `Mod+Page_Down` (or `Mod+I` / `Mod+U`) | Workspace above / below |
+| `Mod+Ctrl+Page_Up` / `Mod+Ctrl+Page_Down` | Move column to workspace above / below |
+| `Mod+` scroll wheel | Switch workspace |
+| `Mod+O` | Overview of all workspaces |
+
+**Touchpad gestures:** three-finger swipe left/right scrolls through columns; three-finger swipe up/down switches workspaces.
+
+**Screenshots:** `Print` (select region), `Ctrl+Print` (screen), `Alt+Print` (window). Saved to `~/Pictures/Screenshots/` and copied to the clipboard.
+
+**Media keys:** volume, mute and brightness keys show Noctalia's on-screen popup; play/pause/next/previous control the active player.
+
+**kitty:** `Ctrl+Shift+T` new tab, `Ctrl+Shift+Enter` new split, `Ctrl+Shift+=` / `Ctrl+Shift+-` font size, `Ctrl+Shift+F1` docs.
+
+**fish:** `→` or `Ctrl+F` accepts the grey autosuggestion, `Alt+H` opens the man page for the current command, `Alt+E` edits the command in an editor, `bind` lists every key binding. `!!` expands to the previous command.
+
 ## Initial Install (nixos-anywhere)
 
 Run from another machine with Nix installed (e.g. the Bazzite-DX desktop). The target must be reachable over SSH as root or as a user with passwordless `sudo`. It can be booted into the NixOS installer ISO (log in as `nixos` and set a password with `passwd`), or it can run any existing Linux, which nixos-anywhere replaces via kexec. Kexec requires Secure Boot to be disabled.

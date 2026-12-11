@@ -71,6 +71,14 @@
         avalanche-noctalia-config =
           avalanche.config.home-manager.users.voidmethod.xdg.configFile."noctalia/config.toml".source;
 
+        # keyd's own validator, run on the generated /etc/keyd/default.conf.
+        avalanche-keyd-config = pkgs.runCommand "avalanche-keyd-config" {
+          nativeBuildInputs = [ pkgs.keyd ];
+        } ''
+          keyd check ${avalanche.config.environment.etc."keyd/default.conf".source}
+          touch $out
+        '';
+
         # The extra ACPI tables compile.
         avalanche-acpi-tables = avalanche.config.system.build.acpiOverrideTables;
       };
