@@ -1,13 +1,14 @@
-# Test VM: the avalanche config booted in QEMU on the desktop, to try changes
-# before deploying them to the laptop. Needs the host's QEMU (see hostQemu).
+# avalanche-vm: the laptop config (../avalanche) plus the changes needed to
+# boot it in QEMU on the desktop, to try changes before deploying them to the
+# laptop. Needs the host's QEMU (see hostQemu).
 #
 #   nix run .#avalanche-vm
 #
 # Log in as voidmethod with password "test". Differences from the laptop:
 # no secrets (the VM can't decrypt them without the laptop's host key), no
 # ACPI patch (it's for the T14's firmware), no laptop hardware, and a
-# throwaway disk (avalanche.qcow2 in the current folder; delete it to start
-# fresh).
+# throwaway disk (avalanche-vm.qcow2 in the folder you ran it from; delete it
+# to start fresh).
 { lib, pkgs, ... }:
 
 let
@@ -19,6 +20,11 @@ let
     mkdir -p $out/bin
     cat > $out/bin/qemu-system-x86_64 <<EOF
     #!${pkgs.runtimeShell}
+    if [ ! -x /usr/bin/qemu-system-x86_64 ]; then
+      echo "avalanche-vm: /usr/bin/qemu-system-x86_64 not found." >&2
+      echo "Run this from a terminal on the desktop itself, not inside a container." >&2
+      exit 1
+    fi
     exec /usr/bin/qemu-system-x86_64 "\$@"
     EOF
     chmod +x $out/bin/qemu-system-x86_64
@@ -26,6 +32,10 @@ let
   '';
 in
 {
+  imports = [ ../avalanche ];
+
+  networking.hostName = lib.mkForce "avalanche-vm";
+
   virtualisation.vmVariant = {
     virtualisation = {
       qemu.package = hostQemu;

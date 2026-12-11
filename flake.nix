@@ -22,22 +22,30 @@
     };
   };
 
-  outputs = { self, nixpkgs, disko, sops-nix, home-manager, zen-browser }: {
-    nixosConfigurations.avalanche = nixpkgs.lib.nixosSystem {
+  outputs = { self, nixpkgs, disko, sops-nix, home-manager, zen-browser }:
+  let
+    # Modules every host gets.
+    common = [
+      disko.nixosModules.disko
+      sops-nix.nixosModules.sops
+      home-manager.nixosModules.home-manager
+      { home-manager.sharedModules = [ zen-browser.homeModules.beta ]; }
+    ];
+    host = path: nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
-      modules = [
-        disko.nixosModules.disko
-        sops-nix.nixosModules.sops
-        home-manager.nixosModules.home-manager
-        { home-manager.sharedModules = [ zen-browser.homeModules.beta ]; }
-        ./hosts/avalanche
-      ];
+      modules = common ++ [ path ];
     };
+  in
+  {
+    # The ThinkPad.
+    nixosConfigurations.avalanche = host ./hosts/avalanche;
+    # The ThinkPad's config in a test VM on the desktop.
+    nixosConfigurations.avalanche-vm = host ./hosts/avalanche-vm;
 
-    # Test VM of the laptop config: `nix run .#avalanche-vm` (see hosts/avalanche/vm.nix).
+    # Test VM of the laptop config: `nix run .#avalanche-vm` (see hosts/avalanche-vm).
     apps.x86_64-linux.avalanche-vm = {
       type = "app";
-      program = "${self.nixosConfigurations.avalanche.config.system.build.vm}/bin/run-avalanche-vm";
+      program = "${self.nixosConfigurations.avalanche-vm.config.system.build.vm}/bin/run-avalanche-vm-vm";
       meta.description = "Boot the avalanche config in a QEMU test VM";
     };
 

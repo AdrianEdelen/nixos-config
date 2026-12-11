@@ -8,7 +8,6 @@ in
     ./hardware-configuration.nix
     ./disko.nix
     ./acpi-override.nix
-    ./vm.nix
   ];
 
   #sops and encryption configuration
