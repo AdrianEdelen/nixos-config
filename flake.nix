@@ -34,6 +34,13 @@
       ];
     };
 
+    # Test VM of the laptop config: `nix run .#avalanche-vm` (see hosts/avalanche/vm.nix).
+    apps.x86_64-linux.avalanche-vm = {
+      type = "app";
+      program = "${self.nixosConfigurations.avalanche.config.system.build.vm}/bin/run-avalanche-vm";
+      meta.description = "Boot the avalanche config in a QEMU test VM";
+    };
+
     # Run with `nix flake check`. Also run by CI (.github/workflows/check.yml).
     # nixosConfigurations are evaluated by `nix flake check` automatically;
     # these add checks that need building.
