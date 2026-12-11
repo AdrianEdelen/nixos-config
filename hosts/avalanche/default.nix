@@ -104,7 +104,12 @@
   # System-wide tools. Terminal and launcher are installed per user in home.nix.
   environment.systemPackages = with pkgs; [
     git
+    # X11 app support: niri starts it automatically when an X11 app needs it.
+    xwayland-satellite
   ];
+
+  # Electron/Chromium apps (VS Code, etc.) run natively on Wayland.
+  environment.sessionVariables.NIXOS_OZONE_WL = "1";
 
   system.stateVersion = "26.05";
 }

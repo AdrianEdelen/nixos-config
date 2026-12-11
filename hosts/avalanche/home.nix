@@ -146,6 +146,8 @@ in
         position = "left";
         margin_ends = 10; # nearly full height (default leaves 180px each end)
       };
+      # Workspaces as plain pills (no numbers); the active one is longer.
+      widget.workspaces.show_labels = false;
       idle.behavior = {
         lock = {
           enabled = true;
@@ -157,6 +159,27 @@ in
           timeout = 660;
           action = "screen_off";
         };
+      };
+    };
+  };
+
+  # VS Code. The FHS variant runs inside a normal-looking Linux filesystem, so
+  # extensions installed from the marketplace that ship their own binaries
+  # work on NixOS. Claude Code's extension comes from nixpkgs, already patched.
+  #
+  # settings.json is generated from userSettings below (plus the Catppuccin
+  # theme from catppuccin/nix) and is read-only: change settings here, not in
+  # VS Code's settings UI.
+  programs.vscode = {
+    enable = true;
+    package = pkgs.vscode.fhs;
+    profiles.default = {
+      extensions = with pkgs.vscode-extensions; [
+        anthropic.claude-code
+      ];
+      userSettings = {
+        "editor.fontFamily" = monoFont.name;
+        "terminal.integrated.fontFamily" = monoFont.name;
       };
     };
   };
