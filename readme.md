@@ -75,7 +75,7 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 
 **Media keys:** volume, mute and brightness keys show an on-screen popup (swayosd); play/pause/next/previous control the most recently active player.
 
-**Bar (Waybar):** click Wi-Fi, Bluetooth or volume for a floating TUI (nmtui, bluetui, wiremix); click the clock for the date; the bell opens notifications (right-click toggles do-not-disturb); the power icon opens a lock/suspend/logout/reboot/shutdown menu; scroll on brightness to change it.
+**Bar (Waybar):** click Wi-Fi, Bluetooth or volume for a floating TUI (nmtui, bluetui, wiremix); click the clock for the date; the bell opens notifications (right-click toggles do-not-disturb); the power icon opens a lock/suspend/logout/reboot/shutdown menu; scroll on brightness to change it; the VPN box shows the active VPN and its tunnel IP, click it to connect, switch or disconnect (any VPN or WireGuard connection saved in NetworkManager).
 
 **kitty:** `Ctrl+Shift+T` new tab, `Ctrl+Shift+Enter` new split, `Ctrl+Shift+=` / `Ctrl+Shift+-` font size, `Ctrl+Shift+F1` docs.
 

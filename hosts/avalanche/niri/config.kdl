@@ -278,17 +278,15 @@ spawn-at-startup "swaybg" "-m" "fill" "-i" "@wallpaper@"
 
 // Always-open apps. Named workspaces always exist and come first, in this order
 // (Mod+1 = code, Mod+2 = comms); ordinary dynamic workspaces follow them.
-// Electron apps get --password-store so they keep secrets in the login keyring
-// (they don't recognise niri as a desktop and may otherwise fall back or ask).
 workspace "code"
 workspace "comms"
 spawn-at-startup "kitty"
 spawn-at-startup "code"
 spawn-at-startup "zen-beta"
-spawn-at-startup "signal-desktop" "--password-store=gnome-libsecret"
-spawn-at-startup "proton-mail" "--password-store=gnome-libsecret"
-spawn-at-startup "proton-pass" "--password-store=gnome-libsecret"
-spawn-at-startup "fluxer-bin" "--password-store=gnome-libsecret"
+spawn-at-startup "signal-desktop"
+spawn-at-startup "proton-mail"
+spawn-at-startup "proton-pass"
+spawn-at-startup "fluxer-bin"
 
 // Put the wallpaper in the backdrop, behind all workspaces, so it stays put
 // when switching workspaces. Needs the transparent layout background-color
@@ -429,10 +427,10 @@ binds {
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
-    Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
+    Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn-sh "pkill -x fuzzel || fuzzel"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen" { spawn-sh "loginctl lock-session"; }
 
-    Mod+Space hotkey-overlay-title="Launcher" { spawn "fuzzel"; }
+    Mod+Space hotkey-overlay-title="Launcher" { spawn-sh "pkill -x fuzzel || fuzzel"; }
     Mod+S hotkey-overlay-title="Notifications and Controls" { spawn-sh "swaync-client -t -sw"; }
     Mod+Ctrl+V hotkey-overlay-title="Clipboard History" { spawn-sh "cliphist list | fuzzel --dmenu --prompt 'clip › ' | cliphist decode | wl-copy"; }
 

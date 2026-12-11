@@ -111,3 +111,11 @@ window#waybar.empty #window {
 #custom-power {
   color: @red;
 }
+
+#custom-vpn.on {
+  color: @green;
+}
+
+#custom-vpn.off {
+  color: @comment;
+}

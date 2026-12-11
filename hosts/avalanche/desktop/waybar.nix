@@ -15,6 +15,47 @@ let
       shutdown) systemctl poweroff ;;
     esac
   '';
+
+  # VPN status for the bar: name and tunnel IP of the active NetworkManager
+  # VPN or WireGuard connection, as Waybar JSON.
+  vpnStatus = pkgs.writeShellApplication {
+    name = "vpn-status";
+    runtimeInputs = [ pkgs.networkmanager pkgs.gawk pkgs.jq ];
+    text = ''
+      name=$(nmcli -t -f NAME,TYPE connection show --active \
+        | awk -F: '$2 == "vpn" || $2 == "wireguard" { print $1; exit }')
+      if [ -z "$name" ]; then
+        jq -nc '{text: "󰖂 off", class: "off", tooltip: "No VPN. Click to connect."}'
+        exit 0
+      fi
+      ip=$(nmcli -g IP4.ADDRESS connection show id "$name" | awk -F'[/ ]' 'NR == 1 { print $1 }')
+      jq -nc --arg n "$name" --arg ip "$ip" \
+        '{text: "󰖂 \($n) \($ip)", class: "on", tooltip: "\($n): \($ip)\nClick to switch or disconnect."}'
+    '';
+  };
+
+  # VPN picker: lists NetworkManager VPN/WireGuard connections in fuzzel and
+  # toggles the chosen one, then refreshes the bar module.
+  vpnMenu = pkgs.writeShellApplication {
+    name = "vpn-menu";
+    runtimeInputs = [ pkgs.networkmanager pkgs.gawk pkgs.fuzzel pkgs.procps pkgs.libnotify ];
+    text = ''
+      list=$(nmcli -t -f NAME,TYPE,ACTIVE connection show \
+        | awk -F: '$2 == "vpn" || $2 == "wireguard" { print ($3 == "yes" ? "● " : "○ ") $1 }')
+      if [ -z "$list" ]; then
+        notify-send "VPN" "No VPN connections configured in NetworkManager."
+        exit 0
+      fi
+      choice=$(printf '%s\n' "$list" | fuzzel --dmenu --prompt 'vpn › ' --width 30) || exit 0
+      name=''${choice#* }
+      if [ "''${choice%% *}" = "●" ]; then
+        nmcli connection down id "$name" || notify-send "VPN" "Could not disconnect $name."
+      else
+        nmcli connection up id "$name" || notify-send "VPN" "Could not connect $name."
+      fi
+      pkill -RTMIN+8 waybar || true
+    '';
+  };
 in
 {
   programs.waybar = {
@@ -37,6 +78,7 @@ in
         "power-profiles-daemon"
         "bluetooth"
         "network"
+        "custom/vpn"
         "pulseaudio"
         "backlight"
         "battery"
@@ -105,6 +147,16 @@ in
         format-disconnected = "󰖪";
         tooltip-format = "{ifname} {ipaddr}  {signalStrength}%";
         on-click = "kitty --class floating-tui -e nmtui";
+      };
+
+      # Active VPN and its tunnel IP (the address inside the VPN, not your
+      # public IP). Click to connect, switch or disconnect.
+      "custom/vpn" = {
+        exec = "${vpnStatus}/bin/vpn-status";
+        return-type = "json";
+        interval = 5;
+        signal = 8;
+        on-click = "${vpnMenu}/bin/vpn-menu";
       };
 
       pulseaudio = {

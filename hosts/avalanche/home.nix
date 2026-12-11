@@ -22,6 +22,16 @@ let
 
   palette = import ./palette.nix;
 
+  # Electron apps don't recognise niri as a desktop, so by default they keep
+  # logins in a plain file instead of the keyring. This wraps an app so it always
+  # uses the keyring, however it's launched (startup, launcher, terminal).
+  withKeyring = pkg: bin: pkgs.symlinkJoin {
+    name = "${pkg.name}-keyring";
+    paths = [ pkg ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = "wrapProgram $out/bin/${bin} --add-flags --password-store=gnome-libsecret";
+  };
+
   # VS Code theme from the marketplace (not packaged in nixpkgs).
   eldritchVscode = pkgs.vscode-utils.extensionFromVscodeMarketplace {
     publisher = "Eldritch";
@@ -39,10 +49,11 @@ in
   home.packages = with pkgs; [
     claude-code
     monoFont.package
-    signal-desktop
-    protonmail-desktop
-    proton-pass
-    fluxer-bin
+    (withKeyring signal-desktop "signal-desktop")
+    (withKeyring protonmail-desktop "proton-mail")
+    (withKeyring proton-pass "proton-pass")
+    (withKeyring fluxer-bin "fluxer-bin")
+    seahorse # GUI for the keyring: see, change its password, or reset it
   ];
 
   # --- Theme -----------------------------------------------------------------
@@ -163,7 +174,7 @@ in
   # change settings here, not in VS Code's settings UI.
   programs.vscode = {
     enable = true;
-    package = pkgs.vscode.fhs;
+    package = (pkgs.vscode.override { commandLineArgs = "--password-store=gnome-libsecret"; }).fhs;
     profiles.default = {
       extensions = with pkgs.vscode-extensions; [
         anthropic.claude-code
@@ -178,6 +189,7 @@ in
         # Draw dialogs inside the window instead of as GTK popups (those can
         # grow wider than the screen with long text such as URLs).
         "window.dialogStyle" = "custom";
+        "workbench.sideBar.location" = "right"; # side bar and activity bar on the right
       };
     };
   };
