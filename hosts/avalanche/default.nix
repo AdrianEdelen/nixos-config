@@ -42,6 +42,9 @@
   # Niri + minimal login screen
   programs.niri.enable = true;
   services.displayManager.ly.enable = true;
+  # Unlock the GNOME keyring (enabled by programs.niri) with the login password,
+  # so apps can use saved secrets without a separate unlock prompt.
+  security.pam.services.ly.enableGnomeKeyring = true;
 
   # nh: rebuild with `nh os switch`, weekly cleanup of old generations
   programs.nh = {
