@@ -17,7 +17,7 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 | Deploy from another machine | `nix run nixpkgs#nixos-rebuild -- switch --flake .#avalanche --target-host voidmethod@<ip> --sudo --ask-sudo-password` | Builds locally and copies the result to avalanche over SSH. Works from a non-NixOS host with Nix installed. |
 | Update all inputs | `nix flake update` | Updates the locked version of every input in `flake.nix`. |
 | Update a single input | `nix flake update nixpkgs` | Updates only `nixpkgs`. Other inputs (e.g. `disko`) stay pinned. |
-| Change the wallpaper | `nix store prefetch-file --name wallpaper <url>` | Downloads the image and prints its hash. Put the URL and hash in `hosts/avalanche/home.nix`, then rebuild and log out and back in. The URL must point directly at the image file. |
+| Change the wallpaper | `nix store prefetch-file --name wallpaper.png <url>` | Downloads the image and prints its hash. Put the URL and hash in `hosts/avalanche/home.nix`, then rebuild and log out and back in. The URL must point directly at the image file. |
 | Validate the flake | `nix flake check` | Evaluates the system config, validates the generated niri config, and compiles the ACPI tables. CI runs the same on every push to `main` and on pull requests. |
 | Show flake outputs | `nix flake show` | Lists the exposed `nixosConfigurations` and `checks`. |
 | Explore the config interactively | `nh os repl` | Opens a Nix REPL with the system configuration loaded (e.g. `config.services.openssh.enable`). |
@@ -84,8 +84,6 @@ Then commit, push, and `nh os switch`. The switch itself still asks for the old 
 
 Desktop:
 
-- [ ] Status bar: vertical, like the niri README screenshot (likely Waybar with the catppuccin theme).
-- [ ] Lock screen and idle: `Super+Alt+L` expects `swaylock`, which isn't installed; add idle lock/suspend.
 - [ ] Login screen nicer than ly (e.g. greetd + tuigreet).
 - [ ] Faster authentication for sudo and unlock: fingerprint (fprintd; Synaptics `06cb:00bd` reader) and/or YubiKey touch + PIN (pam_u2f).
 - [ ] Interactive PAM prompts in the greeter; YubiKey + PIN-only login (no password).
@@ -95,7 +93,6 @@ Later:
 
 - [ ] Try Iosevka Nerd Font (`monoFont` in `hosts/avalanche/home.nix`).
 - [ ] Video wallpaper (mpvpaper).
-- [ ] Evaluate a desktop shell (Noctalia, DankMaterialShell) as an alternative to separate bar/notifications/launcher.
 - [ ] Full system build in CI (currently evaluation and checks only).
 
 ## Planned: Automated Flake Updates

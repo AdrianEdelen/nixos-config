@@ -30,6 +30,11 @@
   boot.loader.efi.canTouchEfiVariables = true;
 
   networking.hostName = "avalanche";
+
+  # Services Noctalia uses for its battery, Bluetooth and power-profile widgets.
+  services.upower.enable = true;
+  services.power-profiles-daemon.enable = true;
+  hardware.bluetooth.enable = true;
   networking.networkmanager.enable = true;
 
   time.timeZone = "America/New_York";

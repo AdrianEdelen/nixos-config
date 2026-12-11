@@ -3,10 +3,10 @@
 
 let
   # Downloaded at build time; only the URL and hash live in the repo.
-  # To change it: nix store prefetch-file --name wallpaper <url>
+  # To change it: nix store prefetch-file --name wallpaper.png <url>
   # then paste the URL and the printed hash here.
   wallpaper = pkgs.fetchurl {
-    name = "wallpaper"; # fixed name: Nix rejects some characters found in URLs
+    name = "wallpaper.png"; # fixed name (Nix rejects some URL characters); keep the extension matching the image type
     url = "https://www.nasa.gov/wp-content/uploads/2026/03/a-glowing-launch-%E2%80%93-desktop-%E2%80%93-image-only.png";
     hash = "sha256-b/zgkpQKVkyxGqi3YrcwVAmJe7xV4JR8JTY93YbajHc=";
   };
@@ -117,15 +117,59 @@ in
     };
   };
 
+  # Desktop shell: bar, notifications, launcher (Mod+Space), control center
+  # (Mod+S), lock screen (Super+Alt+L, also before suspend), volume/brightness
+  # popups, wallpaper, clipboard history, idle lock. Started from niri's config.
+  # These are defaults: changes made in Noctalia's settings window (Mod+Shift+,)
+  # override them at runtime. The config is validated at build time.
+  # Package comes from nixpkgs (binary cache); the flake provides the module.
+  programs.noctalia = {
+    enable = true;
+    # The flake module defaults to its own, newer build, which isn't in the
+    # binary cache and would compile from source. Use nixpkgs' prebuilt one.
+    package = pkgs.noctalia;
+    settings = {
+      shell = {
+        telemetry_enabled = false;
+        polkit_agent = true; # password prompts for apps that need admin rights
+      };
+      theme = {
+        mode = "dark";
+        source = "builtin";
+        builtin = "Catppuccin";
+      };
+      wallpaper = {
+        enabled = true;
+        default.path = "${wallpaper}";
+      };
+      bar.main = {
+        position = "left";
+        margin_ends = 10; # nearly full height (default leaves 180px each end)
+      };
+      idle.behavior = {
+        lock = {
+          enabled = true;
+          timeout = 600; # lock after 10 minutes idle
+          action = "lock";
+        };
+        screen-off = {
+          enabled = true;
+          timeout = 660;
+          action = "screen_off";
+        };
+      };
+    };
+  };
+
   programs.fuzzel = {
     enable = true;
     settings.main.font = "${monoFont.name}:size=${toString monoFont.size}";
   };
 
-  # niri config, with store paths and Catppuccin colors filled in.
+  # niri config, with Catppuccin colors filled in.
   xdg.configFile."niri/config.kdl".text =
     builtins.replaceStrings
-      [ "@swaybg@" "@wallpaper@" "@accent@" "@inactive@" ]
-      [ "${pkgs.swaybg}/bin/swaybg" "${wallpaper}" mocha.mauve mocha.surface1 ]
+      [ "@accent@" "@inactive@" ]
+      [ mocha.mauve mocha.surface1 ]
       (builtins.readFile ./niri/config.kdl);
 }
