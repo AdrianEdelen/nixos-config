@@ -12,12 +12,23 @@ let
   };
 
   # Monospace font for the terminal, bar, launcher, lock screen and VS Code.
-  # Also the fontconfig monospace default. To switch, change package and name
-  # (e.g. pkgs.nerd-fonts.jetbrains-mono / "JetBrainsMono Nerd Font").
+  # Also the fontconfig monospace default. The "Mono" family keeps every glyph,
+  # Nerd Font icons included, exactly one cell wide; the plain "Nerd Font"
+  # family draws icons 1.5-2 cells wide, which breaks alignment.
+  # To switch, change package and name (e.g. pkgs.nerd-fonts.jetbrains-mono /
+  # "JetBrainsMono Nerd Font Mono").
   monoFont = {
     package = pkgs.nerd-fonts.iosevka-term;
-    name = "IosevkaTerm Nerd Font";
+    name = "IosevkaTerm Nerd Font Mono";
     size = 11;
+  };
+
+  # UI font for GTK and Electron apps (VS Code's explorer and chat, Signal,
+  # menus) and the fontconfig sans-serif default: the same Iosevka letters,
+  # with icons at their natural width ("Propo"), which reads better in UI.
+  uiFont = {
+    name = "IosevkaTerm Nerd Font Propo";
+    size = 10;
   };
 
   palette = import ./palette.nix;
@@ -39,10 +50,80 @@ let
     version = "1.1.1";
     hash = "sha256-0gxiF4CUXH8xlW0wJaPRDV1foExmG0n/pOUCM7bFRl8=";
   };
+
+  # Starts the "comms" apps one at a time, each after the previous one's
+  # window has appeared (or 30s pass), so niri places their columns in this
+  # order.
+  commsStartup = pkgs.writeShellScript "comms-startup" ''
+    start() {
+      app_id=$1; shift
+      "$@" &
+      for _ in $(seq 60); do
+        ${pkgs.niri}/bin/niri msg -j windows \
+          | ${pkgs.jq}/bin/jq -e --arg id "$app_id" 'any(.[]; .app_id == $id)' >/dev/null \
+          && return
+        sleep 0.5
+      done
+    }
+    start signal signal-desktop
+    start proton-mail proton-mail
+    start fluxer fluxer-bin
+    start proton-pass proton-pass
+  '';
+
+  # Drop-down terminal (Mod+` toggles it). An ordinary floating kitty window,
+  # so it gets niri's slide-down open animation (kitty's layer-shell
+  # quick-access terminal can't be animated by niri and just popped in).
+  # The shell runs in tmux, so hiding (closing) the window keeps its state.
+  # It hides again when focus moves to another window.
+  dropdownTmuxConf = pkgs.writeText "dropdown-tmux.conf" ''
+    set -g status off
+    set -g mouse on
+    set -g escape-time 0
+    set -g history-limit 50000
+    set -g default-terminal "tmux-256color"
+    set -as terminal-features ",xterm-kitty:RGB"
+  '';
+  dropdownTerminal = pkgs.writeShellScript "dropdown-terminal" ''
+    PATH=${pkgs.lib.makeBinPath [ pkgs.niri pkgs.jq pkgs.coreutils ]}:$PATH
+    dropdown_id() {
+      niri msg -j windows | jq -r 'first(.[] | select(.app_id == "dropdown-term") | .id) // empty'
+    }
+    id=$(dropdown_id)
+    focused=$(niri msg -j focused-window | jq -r '.id? // empty')
+
+    if [ -n "$id" ]; then
+      niri msg action close-window --id "$id"
+      # Focused: that was the toggle. Elsewhere: reopen it here.
+      [ "$id" = "$focused" ] && exit 0
+      sleep 0.2
+    fi
+
+    kitty --class dropdown-term \
+      -e ${pkgs.tmux}/bin/tmux -L dropdown -f ${dropdownTmuxConf} new-session -A -s main &
+
+    # Close it once focus moves to any other window.
+    armed=
+    niri msg -j event-stream \
+      | jq --unbuffered -r 'select(.WindowFocusChanged) | .WindowFocusChanged.id // "none"' \
+      | while read -r fid; do
+          id=$(dropdown_id)
+          if [ -z "$id" ]; then
+            [ -n "$armed" ] && exit 0 # closed some other way
+            continue                  # not open yet
+          fi
+          if [ "$fid" = "$id" ]; then
+            armed=1
+          elif [ -n "$armed" ]; then
+            niri msg action close-window --id "$id"
+            exit 0
+          fi
+        done
+  '';
 in
 {
   imports = [ ./desktop ];
-  _module.args = { inherit palette wallpaper monoFont; };
+  _module.args = { inherit palette wallpaper monoFont uiFont; };
 
   home.stateVersion = "26.05";
 
@@ -53,6 +134,15 @@ in
     (withKeyring protonmail-desktop "proton-mail")
     (withKeyring proton-pass "proton-pass")
     (withKeyring fluxer-bin "fluxer-bin")
+    tmux # keeps the drop-down terminal's shell alive while it's hidden
+
+    # Claude Agent SDK. The Python package from nixpkgs drives the `claude`
+    # binary above (claude-code) instead of a bundled copy. TypeScript projects
+    # install @anthropic-ai/claude-agent-sdk with npm; its bundled binary won't
+    # run on NixOS, so pass pathToClaudeCodeExecutable: "claude" in the options
+    # to use this one.
+    (python3.withPackages (ps: [ ps.claude-agent-sdk ]))
+    nodejs
   ];
 
   # --- Theme -----------------------------------------------------------------
@@ -76,12 +166,19 @@ in
       name = "Papirus-Dark";
       package = pkgs.papirus-icon-theme;
     };
+    # Electron apps (VS Code, Signal, Proton) take their UI font from here.
+    font = uiFont;
   };
-  dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+  dconf.settings."org/gnome/desktop/interface" = {
+    color-scheme = "prefer-dark";
+    font-name = "${uiFont.name} ${toString uiFont.size}";
+    monospace-font-name = "${monoFont.name} ${toString monoFont.size}";
+  };
 
   fonts.fontconfig = {
     enable = true;
     defaultFonts.monospace = [ monoFont.name ];
+    defaultFonts.sansSerif = [ uiFont.name ];
   };
 
   # --- Shell -----------------------------------------------------------------
@@ -105,6 +202,48 @@ in
   programs.nix-your-shell.enable = true;
 
   programs.starship.enable = true;
+
+  # --- Git and SSH -----------------------------------------------------------
+
+  programs.git = {
+    enable = true;
+    settings = {
+      user = {
+        name = "Adrian";
+        email = "adrian@edelen.haus";
+      };
+      init.defaultBranch = "main";
+      # Pull rebases local commits on top (no merge commits when another
+      # machine pushed first); autostash lets it run with uncommitted changes.
+      pull.rebase = true;
+      rebase.autoStash = true;
+      push.autoSetupRemote = true;
+      fetch.prune = true;
+      # Fetch from GitHub over HTTPS (public repos need no key, so pulls and
+      # Nix fetches don't ask for a YubiKey touch); push over SSH, which uses
+      # the YubiKey. Existing https:// remotes work unchanged.
+      url."git@github.com:".pushInsteadOf = "https://github.com/";
+    };
+  };
+
+  # SSH with the FIDO2 keys on the YubiKeys (the ed25519-sk keys in
+  # authorized_keys in default.nix). They are resident keys: the private part
+  # never leaves the YubiKey, and ~/.ssh only holds a handle that is useless
+  # without it. Fetch the handles once per machine, with a YubiKey plugged in:
+  #   cd ~/.ssh && ssh-keygen -K
+  # (run once per YubiKey). ssh offers whichever key is plugged in.
+  programs.ssh = {
+    enable = true;
+    enableDefaultConfig = false;
+    settings."github.com" = {
+      User = "git";
+      IdentityFile = [
+        "~/.ssh/id_ed25519_sk_rk_yubikey-1"
+        "~/.ssh/id_ed25519_sk_rk_yubikey-2"
+      ];
+      IdentitiesOnly = "yes";
+    };
+  };
 
   # --- Apps ------------------------------------------------------------------
 
@@ -167,15 +306,19 @@ in
     };
   };
 
-  # VS Code. The FHS variant runs inside a normal-looking Linux filesystem, so
-  # extensions installed from the marketplace that ship their own binaries
-  # work on NixOS. Claude Code's extension comes from nixpkgs, already patched.
+  # VS Code. The plain (non-FHS) package: the FHS variant runs inside a
+  # bubblewrap sandbox that sets "no new privileges" on everything it starts,
+  # so `sudo` (and `nh os switch`) failed in its terminal. Install extensions
+  # from nixpkgs (pkgs.vscode-extensions) or build them with vscode-utils like
+  # eldritchVscode: marketplace extensions that ship their own binaries won't
+  # run on NixOS when installed from VS Code itself.
+  # Claude Code's extension comes from nixpkgs, already patched.
   #
   # settings.json is generated from userSettings below and is read-only:
   # change settings here, not in VS Code's settings UI.
   programs.vscode = {
     enable = true;
-    package = (pkgs.vscode.override { commandLineArgs = "--password-store=gnome-libsecret"; }).fhs;
+    package = pkgs.vscode.override { commandLineArgs = "--password-store=gnome-libsecret"; };
     profiles.default = {
       extensions = with pkgs.vscode-extensions; [
         anthropic.claude-code
@@ -187,6 +330,17 @@ in
         "workbench.iconTheme" = "vs-seti";
         "editor.fontFamily" = monoFont.name;
         "terminal.integrated.fontFamily" = monoFont.name;
+        "terminal.integrated.fontSize" = 13;
+        "editor.fontSize" = 13;
+        # Monospace in the other text areas that have their own font setting.
+        # The workbench itself (explorer, tabs, menus) uses the GTK UI font.
+        "chat.editor.fontFamily" = monoFont.name;
+        "chat.fontFamily" = uiFont.name;
+        "debug.console.fontFamily" = monoFont.name;
+        "scm.inputFontFamily" = monoFont.name;
+        "markdown.preview.fontFamily" = uiFont.name;
+        # Keep the window title bar in the theme instead of GTK's.
+        "window.titleBarStyle" = "custom";
         # Draw dialogs inside the window instead of as GTK popups (those can
         # grow wider than the screen with long text such as URLs).
         "window.dialogStyle" = "custom";
@@ -197,16 +351,8 @@ in
 
   # Launcher (Mod+Space or a tap of Super), also used for the clipboard
   # history and power menus.
-  # Drop-down terminal (Mod+` toggles it): slides down from the top, hides
-  # again when it loses focus.
-  xdg.configFile."kitty/quick-access-terminal.conf".text = ''
-    edge top
-    lines 20
-    margin_left 160
-    margin_right 160
-    background_opacity 0.8
-    hide_on_focus_loss yes
-  '';
+  # Drop-down terminal: see dropdownTerminal above and the "dropdown-term"
+  # window rule in niri/config.kdl.
 
   programs.fuzzel = {
     enable = true;
@@ -243,7 +389,7 @@ in
   # niri config, with palette colors and the wallpaper path filled in.
   xdg.configFile."niri/config.kdl".text =
     builtins.replaceStrings
-      [ "@accent@" "@inactive@" "@wallpaper@" ]
-      [ palette.accent palette.border "${wallpaper}" ]
+      [ "@accent@" "@inactive@" "@wallpaper@" "@commsStartup@" "@dropdownTerminal@" ]
+      [ palette.accent palette.border "${wallpaper}" "${commsStartup}" "${dropdownTerminal}" ]
       (builtins.readFile ./niri/config.kdl);
 }

@@ -22,6 +22,11 @@ in
   # Firmware updates (BIOS, EC, etc.) via LVFS: `fwupdmgr refresh && fwupdmgr update`
   services.fwupd.enable = true;
 
+  # GitHub's SSH host key, so the first `git push` doesn't ask to trust it.
+  # From https://api.github.com/meta (ssh_keys).
+  programs.ssh.knownHosts."github.com".publicKey =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+
   services.openssh = {
     enable = true;
     settings = {

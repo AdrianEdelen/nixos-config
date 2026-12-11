@@ -22,6 +22,7 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 | Show flake outputs | `nix flake show` | Lists the exposed `nixosConfigurations` and `checks`. |
 | Explore the config interactively | `nh os repl` | Opens a Nix REPL with the system configuration loaded (e.g. `config.services.openssh.enable`). |
 | Search packages | `nh search <query>` | Searches nixpkgs from the terminal. |
+| Set up git push (once per machine) | `cd ~/.ssh && ssh-keygen -K` | With a YubiKey plugged in; repeat for the other one. Saves the handles for the YubiKeys' resident SSH keys (useless without the key). Git then pushes to GitHub over SSH with a touch; fetches stay on HTTPS. |
 | Remove old generations | `nh clean all --keep-since 14d --keep 5` | Also runs automatically every week (`programs.nh.clean`). Old boot entries are removed on the next rebuild. |
 
 ## Keyboard Shortcuts
@@ -35,7 +36,7 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 | Tap `Super` alone | Launcher (keyd sends `Mod+Space`; holding Super or combining it with another key works as normal) |
 | `Mod+Space` / `Mod+D` | Launcher (fuzzel) |
 | `Mod+T` | Terminal (kitty) |
-| `Mod+`` ` `` | Drop-down terminal (toggle); hides when you click away |
+| `Mod+`` ` `` | Drop-down terminal (toggle); hides when you click away, and its shell (tmux) keeps running while hidden |
 | Click the desktop | Type in the desktop terminal (always there behind windows) |
 | `Mod+S` | Notifications and controls (swaync): now playing, volume/brightness sliders, do-not-disturb, history |
 | `Mod+Ctrl+V` | Clipboard history |
@@ -64,7 +65,7 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 
 | Keys | Action |
 | --- | --- |
-| `Mod+1` … `Mod+9` | Go to workspace. `Mod+1` is always "code" (kitty, VS Code, Zen) and `Mod+2` "comms" (Signal, Proton Mail, Proton Pass, Fluxer); their apps open at login. |
+| `Mod+1` … `Mod+9` | Go to workspace. `Mod+1` is always "code" (kitty, VS Code, Zen) and `Mod+2` "comms" (Signal, Proton Mail, Fluxer, Proton Pass, left to right; Signal is a narrow strip); their apps open at login. |
 | `Mod+Ctrl+1` … `Mod+Ctrl+9` | Move column to workspace |
 | `Mod+Page_Up` / `Mod+Page_Down` (or `Mod+I` / `Mod+U`) | Workspace above / below |
 | `Mod+Ctrl+Page_Up` / `Mod+Ctrl+Page_Down` | Move column to workspace above / below |
