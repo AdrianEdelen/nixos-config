@@ -142,7 +142,7 @@ Then commit, push, and `nh os switch`. The switch itself still asks for the old 
 Desktop:
 
 - [ ] Faster authentication for sudo and unlock: fingerprint (fprintd; Synaptics `06cb:00bd` reader) and/or YubiKey touch + PIN (pam_u2f).
-- [ ] YubiKey + PIN-only login (no password). Noctalia Greeter runs PAM one step at a time, so fingerprint/U2F prompts block the password prompt; may need a separate greetd PAM service.
+- [ ] Interactive PAM prompts in tuigreet; YubiKey + PIN-only login (no password).
 - [ ] Screenshot QoL: niri has `Print` / `Ctrl+Print` / `Alt+Print` built in; add region-to-clipboard and tune the save path.
 
 - [ ] Rice: more visual polish (corners, blur/transparency on Noctalia panels, animations, bar widgets). Direction: sharper and more technical, less soft/lofi; not literal green-on-black.

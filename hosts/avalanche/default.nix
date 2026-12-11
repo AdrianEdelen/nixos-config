@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, lib, pkgs, ... }:
 
 {
   imports = [
@@ -51,17 +51,20 @@
 
   time.timeZone = "America/New_York";
 
-  # Niri + Noctalia's login screen (runs on greetd). Its colours, wallpaper and
-  # font follow the shell via Noctalia: Settings -> Security -> Noctalia Greeter
-  # -> Sync (voidmethod may sync without a password prompt).
+  # Niri + a minimal text login screen (tuigreet on greetd).
   programs.niri.enable = true;
-  services.displayManager.noctalia-greeter = {
+  services.greetd = {
     enable = true;
-    passwordlessSyncUsers = [ "voidmethod" ];
-    settings = {
-      session.default = "Niri";
-      user.default = "voidmethod";
-    };
+    useTextGreeter = true; # keep boot messages from drawing over the greeter
+    settings.default_session.command = lib.concatStringsSep " " [
+      "${pkgs.tuigreet}/bin/tuigreet"
+      "--sessions ${config.services.displayManager.sessionData.desktops}/share/wayland-sessions"
+      "--remember --remember-session"
+      "--time --time-format '%a %d %b  %H:%M'"
+      "--asterisks --battery"
+      "--window-padding 2"
+      "--theme 'border=magenta;title=magenta;prompt=cyan;input=white;time=darkgray;action=darkgray;button=magenta'"
+    ];
   };
   # Unlock the GNOME keyring (enabled by programs.niri) with the login password,
   # so apps can use saved secrets without a separate unlock prompt.
