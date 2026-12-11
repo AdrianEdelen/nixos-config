@@ -1,0 +1,163 @@
+/* swaync style: notifications and the control panel. Colors are defined
+   from palette.nix in default.nix and prepended to this file. */
+
+* {
+  font-family: monospace;
+  font-size: 12px;
+  border-radius: 0;
+}
+
+/* Notification popups */
+.notification-row {
+  outline: none;
+}
+.notification {
+  background: alpha(@bg, 0.95);
+  border: 1px solid @border;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0;
+  margin: 4px 0;
+}
+.notification-content {
+  padding: 8px;
+}
+.notification.critical {
+  border-color: @red;
+}
+.summary {
+  color: @fg;
+  font-weight: bold;
+}
+.time {
+  color: @comment;
+}
+.body {
+  color: @dim;
+}
+.notification-default-action:hover,
+.notification-action:hover {
+  background: @line;
+}
+.notification-action {
+  border: none;
+  border-top: 1px solid @border;
+  background: transparent;
+  color: @fg;
+}
+.close-button {
+  background: transparent;
+  color: @comment;
+  border: none;
+  box-shadow: none;
+}
+.close-button:hover {
+  color: @red;
+  background: transparent;
+}
+.image {
+  border-radius: 0;
+}
+
+/* Control panel */
+.control-center {
+  background: alpha(@bgdark, 0.95);
+  border: 1px solid @border;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 8px;
+}
+.control-center-list {
+  background: transparent;
+}
+.control-center-list-placeholder {
+  color: @comment;
+}
+
+.widget-title {
+  color: @fg;
+  margin: 4px 4px 8px 4px;
+}
+.widget-title > button {
+  background: transparent;
+  border: 1px solid @border;
+  border-radius: 0;
+  color: @dim;
+  box-shadow: none;
+  padding: 2px 8px;
+}
+.widget-title > button:hover {
+  border-color: @accent;
+  color: @fg;
+}
+
+.widget-dnd {
+  color: @dim;
+  margin: 4px;
+}
+.widget-dnd > switch {
+  border-radius: 0;
+  background: @line;
+  border: 1px solid @border;
+}
+.widget-dnd > switch:checked {
+  background: @accent;
+}
+.widget-dnd > switch slider {
+  border-radius: 0;
+  background: @fg;
+}
+
+/* Now playing */
+.widget-mpris {
+  margin: 4px;
+}
+.widget-mpris-player {
+  background: @bg;
+  border: 1px solid @border;
+  border-radius: 0;
+  padding: 8px;
+  box-shadow: none;
+}
+.widget-mpris-title {
+  color: @fg;
+  font-weight: bold;
+}
+.widget-mpris-subtitle {
+  color: @dim;
+}
+.widget-mpris-player button {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: @fg;
+}
+.widget-mpris-player button:hover {
+  color: @accent;
+}
+
+/* Sliders */
+.widget-volume,
+.widget-backlight {
+  background: @bg;
+  border: 1px solid @border;
+  margin: 4px;
+  padding: 4px 8px;
+  color: @fg;
+}
+trough {
+  background: @line;
+  border-radius: 0;
+  min-height: 4px;
+}
+trough highlight {
+  background: @accent;
+  border-radius: 0;
+}
+slider {
+  background: @fg;
+  border-radius: 0;
+  min-width: 8px;
+  min-height: 8px;
+  box-shadow: none;
+}

@@ -12,7 +12,8 @@
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
   sops.secrets.PASSWORD_HASH.neededForUsers = true;
 
-  services.udev.packages = [ pkgs.yubikey-personalization ];
+  # swayosd: lets the video group set screen brightness (OSD brightness keys).
+  services.udev.packages = [ pkgs.yubikey-personalization pkgs.swayosd ];
   services.pcscd.enable = true;
 
   # Firmware updates (BIOS, EC, etc.) via LVFS: `fwupdmgr refresh && fwupdmgr update`
@@ -32,7 +33,7 @@
   networking.hostName = "avalanche";
 
   # Tap Super alone to open the launcher (like COSMIC/GNOME). keyd remaps below
-  # niri: a quick tap of left Super sends Super+Space (Noctalia's launcher);
+  # niri: a quick tap of left Super sends Super+Space (the fuzzel launcher);
   # holding it past 200ms, or pressing another key with it, makes it a normal
   # Super. The timeout keeps Super+mouse-drag from opening the launcher.
   services.keyd = {
@@ -43,7 +44,7 @@
     };
   };
 
-  # Services Noctalia uses for its battery, Bluetooth and power-profile widgets.
+  # Battery, Bluetooth and power-profile info for the bar.
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;
   hardware.bluetooth.enable = true;
@@ -63,9 +64,13 @@
       "--time --time-format '%a %d %b  %H:%M'"
       "--asterisks --battery"
       "--window-padding 2"
-      "--theme 'border=magenta;title=magenta;prompt=cyan;input=white;time=darkgray;action=darkgray;button=magenta'"
+      "--theme 'border=cyan;title=cyan;prompt=green;input=white;time=darkgray;action=darkgray;button=cyan'"
     ];
   };
+  # Lock screen (configured in home-manager) needs a PAM service to check the
+  # password.
+  security.pam.services.hyprlock = { };
+
   # Unlock the GNOME keyring (enabled by programs.niri) with the login password,
   # so apps can use saved secrets without a separate unlock prompt.
   security.pam.services.greetd.enableGnomeKeyring = true;
@@ -97,7 +102,7 @@
   users.users.voidmethod = {
     isNormalUser = true;
     shell = pkgs.fish;
-    extraGroups = [ "wheel" "networkmanager" ];
+    extraGroups = [ "wheel" "networkmanager" "video" ]; # video: screen brightness
     hashedPasswordFile = config.sops.secrets.PASSWORD_HASH.path;
     openssh.authorizedKeys.keys = [
       "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIKiaW3UoKL485P5KoKMr2ZQryPy+encWf+tn9qBktJbpAAAADXNzaDp5dWJpa2V5LTI="

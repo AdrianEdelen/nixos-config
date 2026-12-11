@@ -33,13 +33,11 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 | Keys | Action |
 | --- | --- |
 | Tap `Super` alone | Launcher (keyd sends `Mod+Space`; holding Super or combining it with another key works as normal) |
-| `Mod+Space` | Launcher (Noctalia) |
-| `Mod+D` | Launcher (fuzzel) |
+| `Mod+Space` / `Mod+D` | Launcher (fuzzel) |
 | `Mod+T` | Terminal (kitty) |
-| `Mod+S` | Control center: Wi-Fi, Bluetooth, audio, power profiles |
-| `Mod+Shift+,` | Noctalia settings |
-| `Alt+Tab` / `Alt+Shift+Tab` | Window switcher |
-| `Super+Alt+L` | Lock screen |
+| `Mod+S` | Notifications and controls (swaync): now playing, volume/brightness sliders, do-not-disturb, history |
+| `Mod+Ctrl+V` | Clipboard history |
+| `Super+Alt+L` | Lock screen (also after 10 min idle and before suspend) |
 | `Mod+Shift+E` | Quit niri (log out) |
 
 **Windows and columns** (niri lays windows out as columns on a horizontal strip)
@@ -75,7 +73,9 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 
 **Screenshots:** `Print` (select region), `Ctrl+Print` (screen), `Alt+Print` (window). Saved to `~/Pictures/Screenshots/` and copied to the clipboard.
 
-**Media keys:** volume, mute and brightness keys show Noctalia's on-screen popup; play/pause/next/previous control the active player.
+**Media keys:** volume, mute and brightness keys show an on-screen popup (swayosd); play/pause/next/previous control the most recently active player.
+
+**Bar (Waybar):** click Wi-Fi, Bluetooth or volume for a floating TUI (nmtui, bluetui, wiremix); click the clock for the date; the bell opens notifications (right-click toggles do-not-disturb); the power icon opens a lock/suspend/logout/reboot/shutdown menu; scroll on brightness to change it.
 
 **kitty:** `Ctrl+Shift+T` new tab, `Ctrl+Shift+Enter` new split, `Ctrl+Shift+=` / `Ctrl+Shift+-` font size, `Ctrl+Shift+F1` docs.
 
@@ -145,7 +145,7 @@ Desktop:
 - [ ] Interactive PAM prompts in tuigreet; YubiKey + PIN-only login (no password).
 - [ ] Screenshot QoL: niri has `Print` / `Ctrl+Print` / `Alt+Print` built in; add region-to-clipboard and tune the save path.
 
-- [ ] Rice: more visual polish (corners, blur/transparency on Noctalia panels, animations, bar widgets). Direction: sharper and more technical, less soft/lofi; not literal green-on-black.
+- [ ] Rice: build on the Waybar/swaync setup (audio visualizer, more bar widgets, Eldritch theme for Zen and GTK, animations). Direction: sharper and more technical, less soft/lofi; not literal green-on-black.
 
 Later:
 

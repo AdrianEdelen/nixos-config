@@ -1,0 +1,113 @@
+/* Waybar style. Colors (@bg, @fg, @accent, ...) are defined from palette.nix
+   in waybar.nix and prepended to this file. Font comes from fontconfig's
+   monospace default (Iosevka Term). */
+
+* {
+  font-family: monospace;
+  font-size: 12px;
+  min-height: 0;
+  border: none;
+  border-radius: 0;
+}
+
+window#waybar {
+  background: transparent;
+  color: @fg;
+}
+
+/* Each module is a small flat box with a thin border. */
+.modules-left > widget > *,
+.modules-center > widget > *,
+.modules-right > widget > * {
+  background: alpha(@bg, 0.92);
+  border: 1px solid @border;
+  padding: 0 8px;
+  margin: 0;
+}
+
+tooltip {
+  background: @bgdark;
+  border: 1px solid @border;
+  color: @fg;
+}
+
+#clock {
+  color: @fg;
+}
+
+/* Workspaces: one box, the active one filled with the accent. */
+#workspaces {
+  padding: 0 2px;
+}
+#workspaces button {
+  color: @comment;
+  padding: 0 6px;
+  margin: 2px 1px;
+  background: transparent;
+}
+#workspaces button.active,
+#workspaces button.focused {
+  color: @bg;
+  background: @accent;
+}
+#workspaces button.urgent {
+  color: @bg;
+  background: @red;
+}
+#workspaces button:hover {
+  background: @line;
+  color: @fg;
+  box-shadow: none;
+}
+
+#network.speed {
+  color: @dim;
+}
+
+#window {
+  color: @dim;
+}
+window#waybar.empty #window {
+  background: transparent;
+  border-color: transparent;
+}
+
+#mpris {
+  color: @green;
+}
+#mpris.paused {
+  color: @comment;
+}
+
+#pulseaudio.muted,
+#bluetooth.off,
+#bluetooth.disabled,
+#network.disconnected {
+  color: @comment;
+}
+
+#battery.charging {
+  color: @green;
+}
+#battery.warning:not(.charging) {
+  color: @yellow;
+}
+#battery.critical:not(.charging) {
+  color: @red;
+}
+
+#power-profiles-daemon.performance {
+  color: @red;
+}
+#power-profiles-daemon.power-saver {
+  color: @green;
+}
+
+#custom-notifications.notification,
+#custom-notifications.dnd-notification {
+  color: @accent;
+}
+
+#custom-power {
+  color: @red;
+}

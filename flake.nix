@@ -15,14 +15,6 @@
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    catppuccin = {
-      url = "github:catppuccin/nix";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    noctalia = {
-      url = "github:noctalia-dev/noctalia";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -30,21 +22,14 @@
     };
   };
 
-  outputs = { self, nixpkgs, disko, sops-nix, home-manager, catppuccin, zen-browser, noctalia }: {
+  outputs = { self, nixpkgs, disko, sops-nix, home-manager, zen-browser }: {
     nixosConfigurations.avalanche = nixpkgs.lib.nixosSystem {
       system = "x86_64-linux";
       modules = [
         disko.nixosModules.disko
         sops-nix.nixosModules.sops
         home-manager.nixosModules.home-manager
-        catppuccin.nixosModules.catppuccin
-        {
-          home-manager.sharedModules = [
-            catppuccin.homeModules.catppuccin
-            zen-browser.homeModules.beta
-            noctalia.homeModules.default
-          ];
-        }
+        { home-manager.sharedModules = [ zen-browser.homeModules.beta ]; }
         ./hosts/avalanche
       ];
     };
@@ -65,11 +50,6 @@
           niri validate -c ${avalanche.config.home-manager.users.voidmethod.xdg.configFile."niri/config.kdl".source}
           touch $out
         '';
-
-        # Noctalia's own validator, run on the generated config.toml
-        # (the home-manager module runs `noctalia config validate`).
-        avalanche-noctalia-config =
-          avalanche.config.home-manager.users.voidmethod.xdg.configFile."noctalia/config.toml".source;
 
         # keyd's own validator, run on the generated /etc/keyd/default.conf.
         avalanche-keyd-config = pkgs.runCommand "avalanche-keyd-config" {

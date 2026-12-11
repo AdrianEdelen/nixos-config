@@ -160,8 +160,8 @@ layout {
 
     // You can change how the focus ring looks.
     focus-ring {
-        // Uncomment this line to disable the focus ring.
-        // off
+        // Off: the always-visible border below marks the focused window instead.
+        off
 
         // How many logical pixels the ring extends out from the windows.
         width 4
@@ -172,14 +172,13 @@ layout {
         // - CSS-like notation: "rgb(255, 127, 0)", rgba(), hsl() and a few others.
 
         // Color of the ring on the active monitor.
-        // Both colors are filled in by home.nix from the Catppuccin palette.
-        active-color "@accent@"
+        active-color "#7fc8ff"
 
         // Color of the ring on inactive monitors.
         //
         // The focus ring only draws around the active window, so the only place
         // where you can see its inactive-color is on other monitors.
-        inactive-color "@inactive@"
+        inactive-color "#505050"
 
         // You can also use gradients. They take precedence over solid colors.
         // Gradients are rendered the same as CSS linear-gradient(angle, from, to).
@@ -201,11 +200,11 @@ layout {
     border {
         // The settings are the same as for the focus ring.
         // If you enable the border, you probably want to disable the focus ring.
-        off
-
-        width 4
-        active-color "#ffc87f"
-        inactive-color "#505050"
+        // Thin border on every window; the focused one in the accent color.
+        // Colors are filled in by home.nix from palette.nix.
+        width 1
+        active-color "@accent@"
+        inactive-color "@inactive@"
 
         // Color of the border around windows that request your attention.
         urgent-color "#9b0000"
@@ -273,9 +272,9 @@ layout {
 // which may be more convenient to use.
 // See the binds section below for more spawn examples.
 
-// Noctalia desktop shell: bar, notifications, launcher, lock screen, OSD,
-// wallpaper. Configured in home.nix (programs.noctalia).
-spawn-at-startup "noctalia"
+// Wallpaper (path filled in by home.nix). The bar, notifications, lock/idle,
+// OSD and clipboard history run as systemd user services (desktop/ in the repo).
+spawn-at-startup "swaybg" "-m" "fill" "-i" "@wallpaper@"
 
 // Always-open apps. Named workspaces always exist and come first, in this order
 // (Mod+1 = code, Mod+2 = comms); ordinary dynamic workspaces follow them.
@@ -291,20 +290,20 @@ spawn-at-startup "proton-mail" "--password-store=gnome-libsecret"
 spawn-at-startup "proton-pass" "--password-store=gnome-libsecret"
 spawn-at-startup "fluxer-bin" "--password-store=gnome-libsecret"
 
-// Put Noctalia's wallpaper in the backdrop, behind all workspaces, so it stays
-// put when switching workspaces. Needs the transparent layout background-color
+// Put the wallpaper in the backdrop, behind all workspaces, so it stays put
+// when switching workspaces. Needs the transparent layout background-color
 // above to be visible outside the overview.
 layer-rule {
-    match namespace="^noctalia-wallpaper"
+    match namespace="^wallpaper$"
     place-within-backdrop true
 }
 
-// Noctalia's settings window opens floating.
+// Small TUI windows opened from the bar (Wi-Fi, Bluetooth, audio) float.
 window-rule {
-    match app-id="dev.noctalia.Noctalia"
+    match app-id="^floating-tui$"
     open-floating true
-    default-column-width { fixed 1080; }
-    default-window-height { fixed 920; }
+    default-column-width { fixed 900; }
+    default-window-height { fixed 560; }
 }
 
 // VS Code opens on "code" at full width (gaps kept; Mod+R or Mod+F to change it).
@@ -332,7 +331,7 @@ window-rule {
 }
 
 debug {
-    // Allows notification actions and window activation from Noctalia.
+    // Lets notification actions (e.g. clicking a message) focus the app.
     honor-xdg-activation-with-invalid-serial
 }
 
@@ -431,14 +430,11 @@ binds {
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn "fuzzel"; }
-    Super+Alt+L hotkey-overlay-title="Lock the Screen" { spawn-sh "noctalia msg session lock"; }
+    Super+Alt+L hotkey-overlay-title="Lock the Screen" { spawn-sh "loginctl lock-session"; }
 
-    // Noctalia panels.
-    Mod+Space hotkey-overlay-title="Launcher" { spawn-sh "noctalia msg panel-toggle launcher"; }
-    Mod+S hotkey-overlay-title="Control Center" { spawn-sh "noctalia msg panel-toggle control-center"; }
-    Mod+Shift+Comma hotkey-overlay-title="Noctalia Settings" { spawn-sh "noctalia msg settings-toggle"; }
-    Alt+Tab { spawn-sh "noctalia msg window-switcher hold"; }
-    Alt+Shift+Tab { spawn-sh "noctalia msg window-switcher hold reverse"; }
+    Mod+Space hotkey-overlay-title="Launcher" { spawn "fuzzel"; }
+    Mod+S hotkey-overlay-title="Notifications and Controls" { spawn-sh "swaync-client -t -sw"; }
+    Mod+Ctrl+V hotkey-overlay-title="Clipboard History" { spawn-sh "cliphist list | fuzzel --dmenu --prompt 'clip › ' | cliphist decode | wl-copy"; }
 
     // Use spawn-sh to run a shell command. Do this if you need pipes, multiple commands, etc.
     // Note: the entire command goes as a single argument. It's passed verbatim to `sh -c`.
@@ -449,11 +445,11 @@ binds {
     // The allow-when-locked=true property makes them work even when the session is locked.
     // Using spawn-sh allows to pass multiple arguments together with the command.
     // "-l 1.0" limits the volume to 100%.
-    // Through Noctalia, so its on-screen volume/brightness popup shows.
-    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "noctalia msg volume-up"; }
-    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "noctalia msg volume-down"; }
-    XF86AudioMute        allow-when-locked=true { spawn-sh "noctalia msg volume-mute"; }
-    XF86AudioMicMute     allow-when-locked=true { spawn-sh "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"; }
+    // Through swayosd, so its on-screen volume/brightness popup shows.
+    XF86AudioRaiseVolume allow-when-locked=true { spawn-sh "swayosd-client --output-volume raise --max-volume 100"; }
+    XF86AudioLowerVolume allow-when-locked=true { spawn-sh "swayosd-client --output-volume lower"; }
+    XF86AudioMute        allow-when-locked=true { spawn-sh "swayosd-client --output-volume mute-toggle"; }
+    XF86AudioMicMute     allow-when-locked=true { spawn-sh "swayosd-client --input-volume mute-toggle"; }
 
     // Example media keys mapping using playerctl.
     // This will work with any MPRIS-enabled media player.
@@ -465,8 +461,8 @@ binds {
     // Example brightness key mappings for brightnessctl.
     // You can use regular spawn with multiple arguments too (to avoid going through "sh"),
     // but you need to manually put each argument in separate "" quotes.
-    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "noctalia msg brightness-up"; }
-    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "noctalia msg brightness-down"; }
+    XF86MonBrightnessUp allow-when-locked=true { spawn-sh "swayosd-client --brightness raise"; }
+    XF86MonBrightnessDown allow-when-locked=true { spawn-sh "swayosd-client --brightness lower"; }
 
     // Open/close the Overview: a zoomed-out view of workspaces and windows.
     // You can also move the mouse into the top-left hot corner,
