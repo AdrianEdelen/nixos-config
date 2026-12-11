@@ -1,1 +1,4 @@
 result
+
+# Test VM disk (nix run .#avalanche-vm)
+*.qcow2
