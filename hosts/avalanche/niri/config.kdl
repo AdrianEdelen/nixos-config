@@ -280,13 +280,17 @@ spawn-at-startup "swaybg" "-m" "fill" "-i" "@wallpaper@"
 // (Mod+1 = code, Mod+2 = comms); ordinary dynamic workspaces follow them.
 workspace "code"
 workspace "comms"
-spawn-at-startup "kitty"
-spawn-at-startup "code"
-spawn-at-startup "zen-beta"
+// SHELVED: apps don't open at login for now (working in the VM on the
+// Quickshell shell). To bring them back, uncomment the spawn lines below.
+// The window rules further down still send these apps to their workspace
+// when opened by hand.
+// spawn-at-startup "kitty"
+// spawn-at-startup "code"
+// spawn-at-startup "zen-beta"
 // The comms apps start one at a time (each waits for the previous window), so
 // the column order on "comms" is fixed: Signal, Proton Mail, Fluxer, Proton
 // Pass. The script is generated in home.nix.
-spawn-at-startup "@commsStartup@"
+// spawn-at-startup "@commsStartup@"
 
 // Put the wallpaper in the backdrop, behind all workspaces, so it stays put
 // when switching workspaces. Needs the transparent layout background-color

@@ -42,6 +42,21 @@
     # The ThinkPad's config in a test VM on the desktop.
     nixosConfigurations.avalanche-vm = host ./hosts/avalanche-vm;
 
+    # Tools for working on this repo: `nix develop` (or `nix-shell`, via
+    # shell.nix). Includes everything the README's procedures use.
+    devShells.x86_64-linux.default =
+      let pkgs = nixpkgs.legacyPackages.x86_64-linux; in
+      pkgs.mkShell {
+        packages = with pkgs; [
+          nh                 # build/switch/diff (nh os switch .)
+          sops               # edit secrets.yaml
+          age-plugin-yubikey # lets sops use the YubiKeys
+          ssh-to-age         # turn a host SSH key into an age recipient
+          nixos-anywhere     # fresh installs over SSH
+          yubikey-manager    # ykman: YubiKey info, PIN retries
+        ];
+      };
+
     # Test VM of the laptop config: `nix run .#avalanche-vm` (see hosts/avalanche-vm).
     apps.x86_64-linux.avalanche-vm = {
       type = "app";

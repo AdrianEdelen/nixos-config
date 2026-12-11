@@ -1,6 +1,6 @@
 # avalanche-vm: the laptop config (../avalanche) plus the changes needed to
-# boot it in QEMU on the desktop, to try changes before deploying them to the
-# laptop. Needs the host's QEMU (see hostQemu).
+# boot it in QEMU, to try changes before deploying them to the
+# laptop. Runs on any Linux machine with Nix and KVM.
 #
 #   nix run .#avalanche-vm
 #
@@ -12,24 +12,22 @@
 { lib, pkgs, ... }:
 
 let
-  # niri needs 3D acceleration, which Nix's QEMU can't provide on a non-NixOS
-  # host (it can't find the host's graphics drivers). So the VM runs with the
-  # host's own QEMU from /usr/bin (the Fedora desktop has one with GL);
-  # qemu-img still comes from Nix.
-  hostQemu = pkgs.runCommand "host-qemu" { } ''
-    mkdir -p $out/bin
-    cat > $out/bin/qemu-system-x86_64 <<EOF
-    #!${pkgs.runtimeShell}
-    if [ ! -x /usr/bin/qemu-system-x86_64 ]; then
-      echo "avalanche-vm: /usr/bin/qemu-system-x86_64 not found." >&2
-      echo "Run this from a terminal on the desktop itself, not inside a container." >&2
-      exit 1
-    fi
-    exec /usr/bin/qemu-system-x86_64 "\$@"
-    EOF
-    chmod +x $out/bin/qemu-system-x86_64
-    ln -s ${pkgs.qemu_kvm}/bin/qemu-img $out/bin/qemu-img
-  '';
+  # niri needs 3D acceleration. Nix's QEMU can do that, but outside NixOS it
+  # can't find graphics drivers (they live in /run/opengl-driver on NixOS).
+  # This wraps it to use Nix's own Mesa drivers instead, the way nixGL does, so
+  # the VM gets 3D on any Linux host: NixOS or not, in a container or not.
+  qemuGL = pkgs.symlinkJoin {
+    name = "qemu-gl";
+    paths = [ pkgs.qemu_kvm ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/qemu-system-x86_64 \
+        --set __EGL_VENDOR_LIBRARY_FILENAMES ${pkgs.mesa}/share/glvnd/egl_vendor.d/50_mesa.json \
+        --set LIBGL_DRIVERS_PATH ${pkgs.mesa}/lib/dri \
+        --set GBM_BACKENDS_PATH ${pkgs.mesa}/lib/gbm \
+        --set FONTCONFIG_FILE ${pkgs.fontconfig.out}/etc/fonts/fonts.conf
+    '';
+  };
 in
 {
   imports = [ ../avalanche ];
@@ -38,14 +36,14 @@ in
 
   virtualisation.vmVariant = {
     virtualisation = {
-      qemu.package = hostQemu;
+      qemu.package = qemuGL;
       memorySize = 6144;
       cores = 4;
       diskSize = 16384;
       qemu.options = [
         "-vga none"
         "-device virtio-vga-gl,xres=1920,yres=1200"
-        # gl=on: 3D acceleration through the host GPU. Keyboard goes to the
+        # gl=on: 3D acceleration through the host GPU (see qemuGL). Keyboard goes to the
         # VM while the mouse is over its window, so Super shortcuts reach
         # niri instead of the host desktop.
         "-display gtk,gl=on,grab-on-hover=on,zoom-to-fit=on"

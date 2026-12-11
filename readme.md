@@ -18,8 +18,10 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 | Update all inputs | `nix flake update` | Updates the locked version of every input in `flake.nix`. |
 | Update a single input | `nix flake update nixpkgs` | Updates only `nixpkgs`. Other inputs (e.g. `disko`) stay pinned. |
 | Change the wallpaper | `nix store prefetch-file --name wallpaper.png <url>` | Downloads the image and prints its hash. Put the URL and hash in `hosts/avalanche/home.nix`, then rebuild and log out and back in. The URL must point directly at the image file. |
+| Open the dev shell | `nix develop` (or `nix-shell`) | From the repo root. Provides nh, sops (with the YubiKey plugin), ssh-to-age, nixos-anywhere and ykman. |
+| Try changes in a VM | `nix run .#avalanche-vm` | Boots the laptop config in a QEMU window (log in as voidmethod / `test`). No secrets, no laptop hardware, software graphics on NVIDIA hosts. Disk is `avalanche-vm.qcow2` in the current folder; delete it to start fresh. Keys go to the VM while the mouse is over its window. See `hosts/avalanche-vm`. |
 | Validate the flake | `nix flake check` | Evaluates the system config, validates the generated niri config, and compiles the ACPI tables. CI runs the same on every push to `main` and on pull requests. |
-| Show flake outputs | `nix flake show` | Lists the exposed `nixosConfigurations` and `checks`. |
+| Show flake outputs | `nix flake show` | Lists the exposed `nixosConfigurations`, `checks`, `apps` and `devShells`. |
 | Explore the config interactively | `nh os repl` | Opens a Nix REPL with the system configuration loaded (e.g. `config.services.openssh.enable`). |
 | Search packages | `nh search <query>` | Searches nixpkgs from the terminal. |
 | Set up git push (once per machine) | `cd ~/.ssh && ssh-keygen -K` | With a YubiKey plugged in; repeat for the other one. Saves the handles for the YubiKeys' resident SSH keys (useless without the key). Git then pushes to GitHub over SSH with a touch; fetches stay on HTTPS. |
@@ -121,7 +123,7 @@ Skip steps 1–2 if the key generated for the current `.sops.yaml` recipient sti
 
 ## Secrets (sops)
 
-`secrets.yaml` is encrypted for the recipients in `.sops.yaml`: both YubiKeys and avalanche's host SSH key (as an age key). Editing needs a YubiKey; inside a container, load the plugin too: `nix-shell -p sops age-plugin-yubikey`.
+`secrets.yaml` is encrypted for the recipients in `.sops.yaml`: both YubiKeys and avalanche's host SSH key (as an age key). Editing needs a YubiKey; the dev shell (`nix develop`) has sops with the YubiKey plugin.
 
 **Change the login password.** `users.mutableUsers = false`, so `passwd` changes are overwritten; the password only comes from `PASSWORD_HASH`.
 
