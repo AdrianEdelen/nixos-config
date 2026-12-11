@@ -51,12 +51,21 @@
 
   time.timeZone = "America/New_York";
 
-  # Niri + minimal login screen
+  # Niri + Noctalia's login screen (runs on greetd). Its colours, wallpaper and
+  # font follow the shell via Noctalia: Settings -> Security -> Noctalia Greeter
+  # -> Sync (voidmethod may sync without a password prompt).
   programs.niri.enable = true;
-  services.displayManager.ly.enable = true;
+  services.displayManager.noctalia-greeter = {
+    enable = true;
+    passwordlessSyncUsers = [ "voidmethod" ];
+    settings = {
+      session.default = "Niri";
+      user.default = "voidmethod";
+    };
+  };
   # Unlock the GNOME keyring (enabled by programs.niri) with the login password,
   # so apps can use saved secrets without a separate unlock prompt.
-  security.pam.services.ly.enableGnomeKeyring = true;
+  security.pam.services.greetd.enableGnomeKeyring = true;
 
   # nh: rebuild with `nh os switch`, weekly cleanup of old generations
   programs.nh = {
