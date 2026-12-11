@@ -180,6 +180,9 @@ in
       userSettings = {
         "editor.fontFamily" = monoFont.name;
         "terminal.integrated.fontFamily" = monoFont.name;
+        # Draw dialogs inside the window instead of as GTK popups (those can
+        # grow wider than the screen with long text such as URLs).
+        "window.dialogStyle" = "custom";
       };
     };
   };

@@ -293,6 +293,12 @@ window-rule {
     default-window-height { fixed 920; }
 }
 
+// VS Code opens at full width (gaps kept; Mod+R or Mod+F to change it).
+window-rule {
+    match app-id="(?i)^code$"
+    open-maximized true
+}
+
 debug {
     // Allows notification actions and window activation from Noctalia.
     honor-xdg-activation-with-invalid-serial
