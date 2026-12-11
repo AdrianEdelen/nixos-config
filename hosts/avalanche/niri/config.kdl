@@ -276,11 +276,6 @@ layout {
 // OSD and clipboard history run as systemd user services (desktop/ in the repo).
 spawn-at-startup "swaybg" "-m" "fill" "-i" "@wallpaper@"
 
-// Desktop terminal: a kitty drawn as part of the desktop (layer-shell
-// background), behind all windows, with no border; it can't be moved or
-// resized. Click on it to type in it. Seen wherever no window covers it.
-spawn-at-startup "kitten" "panel" "--edge=background" "--focus-policy=on-demand" "--app-id=desktop-term" "--margin-top=44" "--margin-left=16" "--margin-right=16" "--margin-bottom=16" "-o" "background_opacity=0.45"
-
 // Always-open apps. Named workspaces always exist and come first, in this order
 // (Mod+1 = code, Mod+2 = comms); ordinary dynamic workspaces follow them.
 workspace "code"
@@ -332,12 +327,14 @@ window-rule {
     background-effect {
         blur true
     }
+    // niri otherwise paints the border as a solid rectangle behind kitty,
+    // which makes the transparent background look opaque.
+    draw-border-with-background false
 }
 
-// The desktop terminal, launcher and notification popups are drawn
-// semi-transparent; blur behind them.
+// The launcher and notification popups are drawn semi-transparent; blur
+// behind them.
 layer-rule {
-    match namespace="^desktop-term$"
     match namespace="^launcher$"
     match namespace="^swaync-notification-window$"
     background-effect {
