@@ -276,6 +276,11 @@ layout {
 // OSD and clipboard history run as systemd user services (desktop/ in the repo).
 spawn-at-startup "swaybg" "-m" "fill" "-i" "@wallpaper@"
 
+// Desktop terminal: a kitty drawn as part of the desktop (layer-shell
+// background), behind all windows, with no border; it can't be moved or
+// resized. Click on it to type in it. Seen wherever no window covers it.
+spawn-at-startup "kitten" "panel" "--edge=background" "--focus-policy=on-demand" "--app-id=desktop-term" "--margin-top=44" "--margin-left=16" "--margin-right=16" "--margin-bottom=16" "-o" "background_opacity=0.45"
+
 // Always-open apps. Named workspaces always exist and come first, in this order
 // (Mod+1 = code, Mod+2 = comms); ordinary dynamic workspaces follow them.
 workspace "code"
@@ -294,6 +299,23 @@ spawn-at-startup "fluxer-bin"
 layer-rule {
     match namespace="^wallpaper$"
     place-within-backdrop true
+}
+
+// Glass: blur the wallpaper behind semi-transparent surfaces. Uses niri's
+// cheap "xray" blur (always shows the blurred wallpaper, not windows beneath).
+layer-rule {
+    match namespace="^desktop-term$"
+    match namespace="^kitty-quick-access$"
+    match namespace="^launcher$"
+    background-effect {
+        blur true
+    }
+}
+window-rule {
+    match app-id="^kitty$"
+    background-effect {
+        blur true
+    }
 }
 
 // Small TUI windows opened from the bar (Wi-Fi, Bluetooth, audio) float.
@@ -427,6 +449,7 @@ binds {
 
     // Suggested binds for running programs: terminal, app launcher, screen locker.
     Mod+T hotkey-overlay-title="Open a Terminal: kitty" { spawn "kitty"; }
+    Mod+Grave hotkey-overlay-title="Drop-down Terminal" { spawn "kitten" "quick-access-terminal"; }
     Mod+D hotkey-overlay-title="Run an Application: fuzzel" { spawn-sh "pkill -x fuzzel || fuzzel"; }
     Super+Alt+L hotkey-overlay-title="Lock the Screen" { spawn-sh "loginctl lock-session"; }
 

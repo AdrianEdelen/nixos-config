@@ -24,7 +24,7 @@ let
 
   # Electron apps don't recognise niri as a desktop, so by default they keep
   # logins in a plain file instead of the keyring. This wraps an app so it always
-  # uses the keyring, however it's launched (startup, launcher, terminal).
+  # uses the keyring (oo7, via the libsecret API), however it's launched.
   withKeyring = pkg: bin: pkgs.symlinkJoin {
     name = "${pkg.name}-keyring";
     paths = [ pkg ];
@@ -53,7 +53,6 @@ in
     (withKeyring protonmail-desktop "proton-mail")
     (withKeyring proton-pass "proton-pass")
     (withKeyring fluxer-bin "fluxer-bin")
-    seahorse # GUI for the keyring: see, change its password, or reset it
   ];
 
   # --- Theme -----------------------------------------------------------------
@@ -120,6 +119,8 @@ in
       # this makes sure for kitty).
       hide_window_decorations = "yes";
       window_padding_width = 6;
+      # Glass: niri blurs the wallpaper behind kitty (window rule in config.kdl).
+      background_opacity = "0.85";
     }
     # Eldritch Abyss; brights use regular Eldritch for more contrast.
     // (with palette; {
@@ -196,6 +197,17 @@ in
 
   # Launcher (Mod+Space or a tap of Super), also used for the clipboard
   # history and power menus.
+  # Drop-down terminal (Mod+` toggles it): slides down from the top, hides
+  # again when it loses focus.
+  xdg.configFile."kitty/quick-access-terminal.conf".text = ''
+    edge top
+    lines 20
+    margin_left 160
+    margin_right 160
+    background_opacity 0.8
+    hide_on_focus_loss yes
+  '';
+
   programs.fuzzel = {
     enable = true;
     settings = with palette; {
@@ -214,7 +226,7 @@ in
         radius = 0;
       };
       colors = {
-        background = "${strip bg}f2";
+        background = "${strip bg}cc"; # semi-transparent; niri blurs behind it
         text = "${strip fg}ff";
         prompt = "${strip accent}ff";
         placeholder = "${strip comment}ff";

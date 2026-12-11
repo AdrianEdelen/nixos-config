@@ -35,6 +35,8 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 | Tap `Super` alone | Launcher (keyd sends `Mod+Space`; holding Super or combining it with another key works as normal) |
 | `Mod+Space` / `Mod+D` | Launcher (fuzzel) |
 | `Mod+T` | Terminal (kitty) |
+| `Mod+`` ` `` | Drop-down terminal (toggle); hides when you click away |
+| Click the desktop | Type in the desktop terminal (always there behind windows) |
 | `Mod+S` | Notifications and controls (swaync): now playing, volume/brightness sliders, do-not-disturb, history |
 | `Mod+Ctrl+V` | Clipboard history |
 | `Super+Alt+L` | Lock screen (also after 10 min idle and before suspend) |

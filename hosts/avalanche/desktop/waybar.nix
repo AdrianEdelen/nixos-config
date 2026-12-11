@@ -74,7 +74,6 @@ in
       modules-center = [ "niri/window" ];
       modules-right = [
         "mpris"
-        "tray"
         "power-profiles-daemon"
         "bluetooth"
         "network"
@@ -117,11 +116,6 @@ in
         on-click = "playerctl play-pause";
         on-scroll-up = "playerctl next";
         on-scroll-down = "playerctl previous";
-      };
-
-      tray = {
-        icon-size = 14;
-        spacing = 8;
       };
 
       power-profiles-daemon = {

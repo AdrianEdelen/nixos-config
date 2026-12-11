@@ -1,5 +1,8 @@
 { config, lib, pkgs, ... }:
 
+let
+  palette = import ./palette.nix;
+in
 {
   imports = [
     ./hardware-configuration.nix
@@ -71,9 +74,21 @@
   # password.
   security.pam.services.hyprlock = { };
 
-  # Unlock the GNOME keyring (enabled by programs.niri) with the login password,
-  # so apps can use saved secrets without a separate unlock prompt.
-  security.pam.services.greetd.enableGnomeKeyring = true;
+  # Console colors: the 16 terminal colors of the text console, set to the
+  # Eldritch palette. tuigreet's named colors (cyan, green, darkgray...) and its
+  # background come from these, so the login screen matches the desktop.
+  console.colors = with palette; map strip [
+    bg red green yellow purple pink cyan fg
+    comment brightRed brightGreen brightYellow brightPurple brightPink brightCyan brightWhite
+  ];
+
+  # Keyring: oo7 instead of gnome-keyring (which programs.niri turns on). oo7 is
+  # a small daemon with no UI that provides the same Secret Service API apps use
+  # to store logins. Unlocked with the login password at the login screen.
+  services.gnome.gnome-keyring.enable = false;
+  services.oo7.enable = true;
+  security.pam.services.greetd.oo7.enable = true;
+  xdg.portal.config.niri."org.freedesktop.impl.portal.Secret" = lib.mkForce "oo7-portal";
 
   # nh: rebuild with `nh os switch`, weekly cleanup of old generations
   programs.nh = {
