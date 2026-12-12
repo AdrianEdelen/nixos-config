@@ -33,6 +33,10 @@ let
 
   palette = import ./palette.nix;
 
+  # Where this repo is checked out. nixd (VS Code's Nix language server)
+  # reads the flake here for NixOS and home-manager option completion.
+  flakePath = "/home/voidmethod/Repositories/nixos-config";
+
   # Electron apps don't recognise niri as a desktop, so by default they keep
   # logins in a plain file instead of the keyring. This wraps an app so it always
   # uses the keyring (oo7, via the libsecret API), however it's launched.
@@ -135,6 +139,7 @@ in
     (withKeyring proton-pass "proton-pass")
     (withKeyring fluxer-bin "fluxer-bin")
     tmux # keeps the drop-down terminal's shell alive while it's hidden
+    yubikey-manager # `ykman`: YubiKey settings (FIDO2 PIN, OATH, PIV, ...)
 
     # Claude Agent SDK. The Python package from nixpkgs drives the `claude`
     # binary above (claude-code) instead of a bundled copy. TypeScript projects
@@ -331,21 +336,32 @@ in
 
   # VS Code. The plain (non-FHS) package: the FHS variant runs inside a
   # bubblewrap sandbox that sets "no new privileges" on everything it starts,
-  # so `sudo` (and `nh os switch`) failed in its terminal. Install extensions
-  # from nixpkgs (pkgs.vscode-extensions) or build them with vscode-utils like
-  # eldritchVscode: marketplace extensions that ship their own binaries won't
-  # run on NixOS when installed from VS Code itself.
+  # so `sudo` (and `nh os switch`) failed in its terminal.
+  #
+  # Extensions come only from this list: from nixpkgs (pkgs.vscode-extensions)
+  # or built with vscode-utils like eldritchVscode. The extensions folder is
+  # read-only (mutableExtensionsDir = false), so VS Code can't drop or replace
+  # them; with a writable folder it kept its own extension list, which went out
+  # of date and marked Claude Code's extension as removed. Marketplace
+  # extensions that ship their own binaries wouldn't run on NixOS anyway.
   # Claude Code's extension comes from nixpkgs, already patched.
   #
-  # settings.json is generated from userSettings below and is read-only:
-  # change settings here, not in VS Code's settings UI.
+  # settings.json is a normal, writable file: the settings below are merged
+  # into it on every switch (they win over changes made in VS Code), and
+  # anything else set from VS Code's settings UI stays.
   programs.vscode = {
     enable = true;
     package = pkgs.vscode.override { commandLineArgs = "--password-store=gnome-libsecret"; };
+    mutableExtensionsDir = false;
     profiles.default = {
+      mutableUserSettings = true;
+      # Updates come from `nix flake update`, not from VS Code.
+      enableUpdateCheck = false;
+      enableExtensionUpdateCheck = false;
       extensions = with pkgs.vscode-extensions; [
         anthropic.claude-code
         eldritchVscode
+        jnoortheen.nix-ide # Nix language support, using nixd below
       ];
       userSettings = {
         # "Eldritch Dark" uses the Abyss background.
@@ -368,6 +384,39 @@ in
         # grow wider than the screen with long text such as URLs).
         "window.dialogStyle" = "custom";
         "workbench.sideBar.location" = "right"; # side bar and activity bar on the right
+
+        # Turn off VS Code's built-in AI (Copilot chat and its own "Claude"
+        # agent, which needs a GitHub Copilot sign-in and only showed
+        # "Authentication is required"). Claude Code's extension is separate
+        # and keeps working: its panel is the Claude icon / Ctrl+Esc.
+        "chat.disableAIFeatures" = true;
+        "telemetry.telemetryLevel" = "off";
+
+        # Editing.
+        "editor.renderWhitespace" = "trailing";
+        "editor.bracketPairColorization.enabled" = true;
+        "editor.guides.bracketPairs" = "active";
+        "editor.stickyScroll.enabled" = true;
+        "files.trimTrailingWhitespace" = true;
+        "files.insertFinalNewline" = true;
+        "workbench.startupEditor" = "none";
+        "explorer.confirmDragAndDrop" = false;
+        "git.autofetch" = true;
+        "git.confirmSync" = false;
+
+        # Nix: nixd for completion, go-to-definition and errors, nixfmt to
+        # format. nixd reads this repo's flake, so option names and docs
+        # for NixOS and home-manager complete too.
+        "nix.enableLanguageServer" = true;
+        "nix.serverPath" = "${pkgs.nixd}/bin/nixd";
+        "nix.serverSettings".nixd = {
+          formatting.command = [ "${pkgs.nixfmt}/bin/nixfmt" ];
+          options = {
+            nixos.expr = ''(builtins.getFlake "${flakePath}").nixosConfigurations.avalanche.options'';
+            home-manager.expr = ''(builtins.getFlake "${flakePath}").nixosConfigurations.avalanche.options.home-manager.users.type.getSubOptions []'';
+          };
+        };
+        "[nix]"."editor.tabSize" = 2;
       };
     };
   };
