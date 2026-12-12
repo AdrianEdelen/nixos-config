@@ -80,7 +80,16 @@
                 touch $out
               '';
 
-          # The extra ACPI tables compile.
+          # Every .nix file is formatted with nixfmt (`nix fmt` fixes it).
+        formatting = pkgs.runCommand "formatting" {
+          nativeBuildInputs = [ pkgs.nixfmt ];
+        } ''
+          cd ${self}
+          find . -name '*.nix' -exec nixfmt --check {} +
+          touch $out
+        '';
+
+        # The extra ACPI tables compile.
           avalanche-acpi-tables = avalanche.config.system.build.acpiOverrideTables;
         };
     };

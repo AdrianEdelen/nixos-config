@@ -26,7 +26,15 @@ in
     pkgs.yubikey-personalization
     pkgs.swayosd
   ];
+  # Smart-card access to the YubiKey: PIV (age-plugin-yubikey), OATH, OpenPGP.
   services.pcscd.enable = true;
+  # ssh built without smart-card support in libfido2. Otherwise ssh also sees
+  # the YubiKey through pcscd, as a second device, and makes you touch to pick
+  # one; if it picks the smart card, signing fails ("requested feature not
+  # supported"). FIDO2 only works over the USB HID interface anyway.
+  programs.ssh.package = pkgs.openssh.override {
+    libfido2 = pkgs.libfido2.override { withPcsclite = false; };
+  };
 
   # Firmware updates (BIOS, EC, etc.) via LVFS: `fwupdmgr refresh && fwupdmgr update`
   services.fwupd.enable = true;
