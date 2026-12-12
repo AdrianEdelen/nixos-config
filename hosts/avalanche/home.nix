@@ -183,12 +183,35 @@ in
 
   # --- Shell -----------------------------------------------------------------
 
+  # Terminal client for the local models (Ollama, see ai.nix).
+  programs.aichat = {
+    enable = true;
+    settings = {
+      model = "ollama:qwen3:4b";
+      clients = [
+        {
+          type = "openai-compatible";
+          name = "ollama";
+          api_base = "http://127.0.0.1:41434/v1"; # port set in ai.nix
+          models = [
+            { name = "qwen3:4b"; }
+            { name = "qwen2.5-coder:3b"; }
+          ];
+        }
+      ];
+    };
+  };
+
   programs.fish = {
     enable = true;
     interactiveShellInit = ''
       set -g fish_greeting # no welcome message
     '';
     shellAbbrs = {
+      # Local AI (see ai.nix): `ai <question>`, or `aicmd <what you want>` to
+      # get a shell command and choose to run, explain or copy it.
+      ai = "aichat";
+      aicmd = "aichat -m ollama:qwen2.5-coder:3b -e";
       # `!!` expands to the previous command, as in bash.
       "!!" = {
         position = "anywhere";

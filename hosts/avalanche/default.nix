@@ -8,6 +8,7 @@ in
     ./hardware-configuration.nix
     ./disko.nix
     ./acpi-override.nix
+    ./ai.nix
   ];
 
   #sops and encryption configuration

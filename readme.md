@@ -83,6 +83,19 @@ On avalanche, `programs.nh.flake` points nh at `github:AdrianEdelen/nixos-config
 
 **fish:** `→` or `Ctrl+F` accepts the grey autosuggestion, `Alt+H` opens the man page for the current command, `Alt+E` edits the command in an editor, `bind` lists every key binding. `!!` expands to the previous command.
 
+## Local AI
+
+Runs entirely on the laptop (`hosts/avalanche/ai.nix`). Ollama listens on 127.0.0.1:41434 and Open WebUI on 127.0.0.1:41080, not their default ports. Ollama serves the models; the two default models (qwen3:4b, qwen2.5-coder:3b, a few GB) download in the background after the first switch.
+
+| Action | Command |
+| --- | --- |
+| Ask a question | `ai <question>` (or just `ai` for a chat session) |
+| Get a shell command | `aicmd <what you want>`, then choose to run, explain or copy it |
+| Ask about a file | `ai -f <file> <question>` |
+| Chat in the browser, with file uploads | http://localhost:41080 (Open WebUI) |
+| Add a model | `ollama pull <name>` (see ollama.com/library), or add it to `loadModels` in `ai.nix` to keep it declarative |
+| List models / see what's loaded | `ollama list` / `ollama ps` |
+
 ## Initial Install (nixos-anywhere)
 
 Run from another machine with Nix installed (e.g. the Bazzite-DX desktop). The target must be reachable over SSH as root or as a user with passwordless `sudo`. It can be booted into the NixOS installer ISO (log in as `nixos` and set a password with `passwd`), or it can run any existing Linux, which nixos-anywhere replaces via kexec. Kexec requires Secure Boot to be disabled.
