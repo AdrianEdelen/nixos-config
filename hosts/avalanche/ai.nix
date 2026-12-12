@@ -27,7 +27,10 @@ in
     # Downloaded in the background after the first switch (a few GB), then
     # kept in /var/lib/ollama. qwen3:4b for questions, qwen2.5-coder:3b for
     # quick shell commands. Others: `ollama pull <name>` (ollama.com/library).
-    loadModels = [ "qwen3:4b" "qwen2.5-coder:3b" ];
+    loadModels = [
+      "qwen3:4b"
+      "qwen2.5-coder:3b"
+    ];
   };
 
   services.open-webui = {

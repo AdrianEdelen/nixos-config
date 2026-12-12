@@ -40,12 +40,14 @@ let
   # Electron apps don't recognise niri as a desktop, so by default they keep
   # logins in a plain file instead of the keyring. This wraps an app so it always
   # uses the keyring (oo7, via the libsecret API), however it's launched.
-  withKeyring = pkg: bin: pkgs.symlinkJoin {
-    name = "${pkg.name}-keyring";
-    paths = [ pkg ];
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    postBuild = "wrapProgram $out/bin/${bin} --add-flags --password-store=gnome-libsecret";
-  };
+  withKeyring =
+    pkg: bin:
+    pkgs.symlinkJoin {
+      name = "${pkg.name}-keyring";
+      paths = [ pkg ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = "wrapProgram $out/bin/${bin} --add-flags --password-store=gnome-libsecret";
+    };
 
   # VS Code theme from the marketplace (not packaged in nixpkgs).
   eldritchVscode = pkgs.vscode-utils.extensionFromVscodeMarketplace {
@@ -89,7 +91,13 @@ let
     set -as terminal-features ",xterm-kitty:RGB"
   '';
   dropdownTerminal = pkgs.writeShellScript "dropdown-terminal" ''
-    PATH=${pkgs.lib.makeBinPath [ pkgs.niri pkgs.jq pkgs.coreutils ]}:$PATH
+    PATH=${
+      pkgs.lib.makeBinPath [
+        pkgs.niri
+        pkgs.jq
+        pkgs.coreutils
+      ]
+    }:$PATH
     dropdown_id() {
       niri msg -j windows | jq -r 'first(.[] | select(.app_id == "dropdown-term") | .id) // empty'
     }
@@ -127,7 +135,14 @@ let
 in
 {
   imports = [ ./desktop ];
-  _module.args = { inherit palette wallpaper monoFont uiFont; };
+  _module.args = {
+    inherit
+      palette
+      wallpaper
+      monoFont
+      uiFont
+      ;
+  };
 
   home.stateVersion = "26.05";
 
@@ -181,10 +196,9 @@ in
       let
         colors = pkgs.lib.filterAttrs (_: v: builtins.isString v) palette;
       in
-      builtins.replaceStrings
-        (map (n: "@${n}@") (builtins.attrNames colors))
-        (builtins.attrValues colors)
-        (builtins.readFile ./desktop/gtk4.css);
+      builtins.replaceStrings (map (n: "@${n}@") (
+        builtins.attrNames colors
+      )) (builtins.attrValues colors) (builtins.readFile ./desktop/gtk4.css);
   };
   dconf.settings."org/gnome/desktop/interface" = {
     color-scheme = "prefer-dark";

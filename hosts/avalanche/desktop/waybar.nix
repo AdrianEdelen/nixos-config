@@ -20,7 +20,11 @@ let
   # VPN or WireGuard connection, as Waybar JSON.
   vpnStatus = pkgs.writeShellApplication {
     name = "vpn-status";
-    runtimeInputs = [ pkgs.networkmanager pkgs.gawk pkgs.jq ];
+    runtimeInputs = [
+      pkgs.networkmanager
+      pkgs.gawk
+      pkgs.jq
+    ];
     text = ''
       name=$(nmcli -t -f NAME,TYPE connection show --active \
         | awk -F: '$2 == "vpn" || $2 == "wireguard" { print $1; exit }')
@@ -38,7 +42,13 @@ let
   # toggles the chosen one, then refreshes the bar module.
   vpnMenu = pkgs.writeShellApplication {
     name = "vpn-menu";
-    runtimeInputs = [ pkgs.networkmanager pkgs.gawk pkgs.fuzzel pkgs.procps pkgs.libnotify ];
+    runtimeInputs = [
+      pkgs.networkmanager
+      pkgs.gawk
+      pkgs.fuzzel
+      pkgs.procps
+      pkgs.libnotify
+    ];
     text = ''
       list=$(nmcli -t -f NAME,TYPE,ACTIVE connection show \
         | awk -F: '$2 == "vpn" || $2 == "wireguard" { print ($3 == "yes" ? "● " : "○ ") $1 }')
@@ -70,7 +80,11 @@ in
       margin-right = 8;
       spacing = 6;
 
-      modules-left = [ "clock" "niri/workspaces" "network#speed" ];
+      modules-left = [
+        "clock"
+        "niri/workspaces"
+        "network#speed"
+      ];
       modules-center = [ "niri/window" ];
       modules-right = [
         "mpris"
@@ -156,14 +170,22 @@ in
       pulseaudio = {
         format = "{icon} {volume}%";
         format-muted = "󰝟 muted";
-        format-icons.default = [ "󰕿" "󰖀" "󰕾" ];
+        format-icons.default = [
+          "󰕿"
+          "󰖀"
+          "󰕾"
+        ];
         on-click = "kitty --class floating-tui -e wiremix";
         on-click-right = "swayosd-client --output-volume mute-toggle";
       };
 
       backlight = {
         format = "{icon} {percent}%";
-        format-icons = [ "󰃞" "󰃟" "󰃠" ];
+        format-icons = [
+          "󰃞"
+          "󰃟"
+          "󰃠"
+        ];
         on-scroll-up = "swayosd-client --brightness raise";
         on-scroll-down = "swayosd-client --brightness lower";
       };
@@ -175,7 +197,19 @@ in
         };
         format = "{icon} {capacity}%";
         format-charging = "󰂄 {capacity}%";
-        format-icons = [ "󰂎" "󰁺" "󰁻" "󰁼" "󰁽" "󰁾" "󰁿" "󰂀" "󰂁" "󰂂" "󰁹" ];
+        format-icons = [
+          "󰂎"
+          "󰁺"
+          "󰁻"
+          "󰁼"
+          "󰁽"
+          "󰁾"
+          "󰁿"
+          "󰂀"
+          "󰂁"
+          "󰂂"
+          "󰁹"
+        ];
       };
 
       # Notification bell; click opens swaync's panel (media, sliders, history).
@@ -206,19 +240,22 @@ in
       };
     };
 
-    style = with palette; ''
-      @define-color bg ${bg};
-      @define-color bgdark ${bgDark};
-      @define-color line ${currentLine};
-      @define-color border ${border};
-      @define-color fg ${fg};
-      @define-color dim ${fgDim};
-      @define-color comment ${comment};
-      @define-color accent ${accent};
-      @define-color green ${green};
-      @define-color yellow ${yellow};
-      @define-color red ${red};
-      @define-color purple ${purple};
-    '' + builtins.readFile ./waybar.css;
+    style =
+      with palette;
+      ''
+        @define-color bg ${bg};
+        @define-color bgdark ${bgDark};
+        @define-color line ${currentLine};
+        @define-color border ${border};
+        @define-color fg ${fg};
+        @define-color dim ${fgDim};
+        @define-color comment ${comment};
+        @define-color accent ${accent};
+        @define-color green ${green};
+        @define-color yellow ${yellow};
+        @define-color red ${red};
+        @define-color purple ${purple};
+      ''
+      + builtins.readFile ./waybar.css;
   };
 }

@@ -3,7 +3,13 @@
 # volume/brightness popups (swayosd), clipboard history (cliphist), wallpaper
 # and the admin-password prompt (polkit agent). All run as systemd user
 # services tied to the niri session, except the wallpaper (spawned by niri).
-{ pkgs, palette, wallpaper, monoFont, ... }:
+{
+  pkgs,
+  palette,
+  wallpaper,
+  monoFont,
+  ...
+}:
 
 {
   imports = [ ./waybar.nix ];
@@ -34,7 +40,14 @@
       timeout-critical = 0;
       fit-to-screen = true;
       image-visibility = "when-available";
-      widgets = [ "title" "dnd" "mpris" "volume" "backlight" "notifications" ];
+      widgets = [
+        "title"
+        "dnd"
+        "mpris"
+        "volume"
+        "backlight"
+        "notifications"
+      ];
       widget-config = {
         title = {
           text = "notifications";
@@ -50,45 +63,51 @@
         backlight.label = "󰃠";
       };
     };
-    style = with palette; ''
-      @define-color bg ${bg};
-      @define-color bgdark ${bgDark};
-      @define-color line ${currentLine};
-      @define-color border ${border};
-      @define-color fg ${fg};
-      @define-color dim ${fgDim};
-      @define-color comment ${comment};
-      @define-color accent ${accent};
-      @define-color green ${green};
-      @define-color red ${red};
-    '' + builtins.readFile ./swaync.css;
+    style =
+      with palette;
+      ''
+        @define-color bg ${bg};
+        @define-color bgdark ${bgDark};
+        @define-color line ${currentLine};
+        @define-color border ${border};
+        @define-color fg ${fg};
+        @define-color dim ${fgDim};
+        @define-color comment ${comment};
+        @define-color accent ${accent};
+        @define-color green ${green};
+        @define-color red ${red};
+      ''
+      + builtins.readFile ./swaync.css;
   };
 
   # Volume/brightness popups. niri's media keys call swayosd-client.
   services.swayosd = {
     enable = true;
-    stylePath = pkgs.writeText "swayosd.css" (with palette; ''
-      window#osd {
-        background: alpha(${bg}, 0.92);
-        border: 1px solid ${border};
-        border-radius: 0;
-        padding: 10px 14px;
-      }
-      window#osd * {
-        color: ${fg};
-        font-family: monospace;
-      }
-      window#osd progressbar,
-      window#osd trough {
-        min-height: 4px;
-        border-radius: 0;
-        background: ${border};
-      }
-      window#osd progress {
-        background: ${accent};
-        border-radius: 0;
-      }
-    '');
+    stylePath = pkgs.writeText "swayosd.css" (
+      with palette;
+      ''
+        window#osd {
+          background: alpha(${bg}, 0.92);
+          border: 1px solid ${border};
+          border-radius: 0;
+          padding: 10px 14px;
+        }
+        window#osd * {
+          color: ${fg};
+          font-family: monospace;
+        }
+        window#osd progressbar,
+        window#osd trough {
+          min-height: 4px;
+          border-radius: 0;
+          background: ${border};
+        }
+        window#osd progress {
+          background: ${accent};
+          border-radius: 0;
+        }
+      ''
+    );
   };
 
   # Lock screen. Super+Alt+L, the power menu, idle and suspend all lock

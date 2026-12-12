@@ -3,13 +3,19 @@
 { pkgs, ... }:
 
 let
-  acpiTables = pkgs.runCommand "acpi-override-tables" {
-    nativeBuildInputs = [ pkgs.acpica-tools pkgs.cpio ];
-  } ''
-    mkdir -p kernel/firmware/acpi
-    iasl -p kernel/firmware/acpi/ssdt-ddnt-stub ${./acpi/ssdt-ddnt-stub.dsl}
-    find kernel | sort | cpio --quiet -H newc -o --reproducible > $out
-  '';
+  acpiTables =
+    pkgs.runCommand "acpi-override-tables"
+      {
+        nativeBuildInputs = [
+          pkgs.acpica-tools
+          pkgs.cpio
+        ];
+      }
+      ''
+        mkdir -p kernel/firmware/acpi
+        iasl -p kernel/firmware/acpi/ssdt-ddnt-stub ${./acpi/ssdt-ddnt-stub.dsl}
+        find kernel | sort | cpio --quiet -H newc -o --reproducible > $out
+      '';
 in
 {
   boot.initrd.prepend = [ "${acpiTables}" ];
