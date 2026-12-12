@@ -139,6 +139,7 @@ in
     (withKeyring proton-pass "proton-pass")
     (withKeyring fluxer-bin "fluxer-bin")
     tmux # keeps the drop-down terminal's shell alive while it's hidden
+    nixfmt # format .nix files: `nixfmt file.nix`; `nix fmt` in this repo formats all
     yubikey-manager # `ykman`: YubiKey settings (FIDO2 PIN, OATH, PIV, ...)
 
     # Claude Agent SDK. The Python package from nixpkgs drives the `claude`
@@ -154,6 +155,7 @@ in
   # Colors: Eldritch Abyss, defined in ./palette.nix.
 
   home.pointerCursor = {
+    enable = true;
     name = "Bibata-Modern-Classic";
     package = pkgs.bibata-cursors;
     size = 24;
@@ -173,6 +175,16 @@ in
     };
     # Electron apps (VS Code, Signal, Proton) take their UI font from here.
     font = uiFont;
+    # libadwaita (GTK4) apps such as Alpaca: palette colors and a compact,
+    # square layout (./desktop/gtk4.css, with @name@ filled from the palette).
+    gtk4.extraCss =
+      let
+        colors = pkgs.lib.filterAttrs (_: v: builtins.isString v) palette;
+      in
+      builtins.replaceStrings
+        (map (n: "@${n}@") (builtins.attrNames colors))
+        (builtins.attrValues colors)
+        (builtins.readFile ./desktop/gtk4.css);
   };
   dconf.settings."org/gnome/desktop/interface" = {
     color-scheme = "prefer-dark";
@@ -260,12 +272,18 @@ in
   # without it. Fetch the handles once per machine, with a YubiKey plugged in:
   #   cd ~/.ssh && ssh-keygen -K
   # (run once per YubiKey). ssh offers whichever key is plugged in.
+  #
+  # Keys are offered in this order for every host: this laptop's built-in
+  # key first, then the YubiKeys as backups. The file names aren't ones ssh
+  # tries on its own, so each key has to be listed here. ssh only asks for a
+  # touch once a server accepts a key, so offering keys a server doesn't
+  # know costs nothing.
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
-    settings."github.com" = {
-      User = "git";
+    settings."*" = {
       IdentityFile = [
+        "~/.ssh/id_ed25519_sk_avalanche"
         "~/.ssh/id_ed25519_sk_rk_yubikey-1"
         "~/.ssh/id_ed25519_sk_rk_yubikey-2"
       ];
@@ -361,7 +379,8 @@ in
       extensions = with pkgs.vscode-extensions; [
         anthropic.claude-code
         eldritchVscode
-        jnoortheen.nix-ide # Nix language support, using nixd below
+        jnoortheen.nix-ide
+        shd101wyy.markdown-preview-enhanced
       ];
       userSettings = {
         # "Eldritch Dark" uses the Abyss background.
@@ -370,7 +389,9 @@ in
         "editor.fontFamily" = monoFont.name;
         "terminal.integrated.fontFamily" = monoFont.name;
         "terminal.integrated.fontSize" = 13;
-        "editor.fontSize" = 13;
+        "editor.fontSize" = 15;
+        # Ctrl+scroll in an editor zooms only the code text, not the window.
+        "editor.mouseWheelZoom" = true;
         # Monospace in the other text areas that have their own font setting.
         # The workbench itself (explorer, tabs, menus) uses the GTK UI font.
         "chat.editor.fontFamily" = monoFont.name;
@@ -416,7 +437,10 @@ in
             home-manager.expr = ''(builtins.getFlake "${flakePath}").nixosConfigurations.avalanche.options.home-manager.users.type.getSubOptions []'';
           };
         };
-        "[nix]"."editor.tabSize" = 2;
+        "[nix]" = {
+          "editor.tabSize" = 2;
+          "editor.formatOnSave" = true;
+        };
       };
     };
   };

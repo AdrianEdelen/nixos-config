@@ -2,6 +2,10 @@
 # - Ollama runs the models (API on 127.0.0.1:41434).
 # - Open WebUI is the chat front end with file uploads, in the browser at
 #   http://localhost:41080.
+# - Alpaca is a desktop chat app for the same models, being tried as a
+#   replacement for Open WebUI (which nixpkgs can't cache, so it builds from
+#   source on every update). On first start, set its Ollama instance to
+#   http://127.0.0.1:41434 in its preferences. Styled by desktop/gtk4.css.
 # - aichat (home.nix) is the terminal side: questions, and turning a
 #   description into a shell command (`aicmd`).
 # Both services listen on the laptop only, on non-default ports so they don't
@@ -40,6 +44,8 @@ in
       ANONYMIZED_TELEMETRY = "False";
     };
   };
+
+  environment.systemPackages = [ pkgs.alpaca ];
 
   # So the `ollama` command (list, pull, ps) finds the service on its port.
   environment.variables.OLLAMA_HOST = "127.0.0.1:${toString ollamaPort}";

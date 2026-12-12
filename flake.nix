@@ -34,6 +34,10 @@
       ];
     };
 
+    # `nix fmt` formats every .nix file in the repo with nixfmt (the same
+    # formatter VS Code uses on save).
+    formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
+
     # Run with `nix flake check`. Also run by CI (.github/workflows/check.yml).
     # nixosConfigurations are evaluated by `nix flake check` automatically;
     # these add checks that need building.

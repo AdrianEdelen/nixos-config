@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 let
   palette = import ./palette.nix;
@@ -17,7 +22,10 @@ in
   sops.secrets.PASSWORD_HASH.neededForUsers = true;
 
   # swayosd: lets the video group set screen brightness (OSD brightness keys).
-  services.udev.packages = [ pkgs.yubikey-personalization pkgs.swayosd ];
+  services.udev.packages = [
+    pkgs.yubikey-personalization
+    pkgs.swayosd
+  ];
   services.pcscd.enable = true;
 
   # Firmware updates (BIOS, EC, etc.) via LVFS: `fwupdmgr refresh && fwupdmgr update`
@@ -83,10 +91,26 @@ in
   # Console colors: the 16 terminal colors of the text console, set to the
   # Eldritch palette. tuigreet's named colors (cyan, green, darkgray...) and its
   # background come from these, so the login screen matches the desktop.
-  console.colors = with palette; map strip [
-    bg red green yellow purple pink cyan fg
-    comment brightRed brightGreen brightYellow brightPurple brightPink brightCyan brightWhite
-  ];
+  console.colors =
+    with palette;
+    map strip [
+      bg
+      red
+      green
+      yellow
+      purple
+      pink
+      cyan
+      fg
+      comment
+      brightRed
+      brightGreen
+      brightYellow
+      brightPurple
+      brightPink
+      brightCyan
+      brightWhite
+    ];
 
   # Keyring: oo7 instead of gnome-keyring (which programs.niri turns on). oo7 is
   # a small daemon with no UI that provides the same Secret Service API apps use
@@ -105,7 +129,10 @@ in
   };
 
   # Flakes + unfree packages
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
   # Always check GitHub for the latest commit (default caches refs for 1h),
   # so `nh os switch` right after a push builds that push.
   nix.settings.tarball-ttl = 0;
@@ -123,7 +150,11 @@ in
   users.users.voidmethod = {
     isNormalUser = true;
     shell = pkgs.fish;
-    extraGroups = [ "wheel" "networkmanager" "video" ]; # video: screen brightness
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+      "video"
+    ]; # video: screen brightness
     hashedPasswordFile = config.sops.secrets.PASSWORD_HASH.path;
     openssh.authorizedKeys.keys = [
       "sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIKiaW3UoKL485P5KoKMr2ZQryPy+encWf+tn9qBktJbpAAAADXNzaDp5dWJpa2V5LTI="

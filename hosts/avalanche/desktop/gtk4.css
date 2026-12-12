@@ -1,0 +1,104 @@
+/* GTK4 / libadwaita apps (Alpaca and other GNOME-style apps): Eldritch
+ * Abyss colors and a compact, square layout instead of Adwaita's large
+ * rounded controls. libadwaita ignores GTK themes but loads this file.
+ * @name@ placeholders are filled from palette.nix (gtk.gtk4.extraCss in home.nix). */
+
+/* --- Colors (libadwaita's named colors) ---------------------------------- */
+
+@define-color accent_color @accent@;
+@define-color accent_bg_color @accent@;
+@define-color accent_fg_color @bg@;
+@define-color destructive_color @red@;
+@define-color destructive_bg_color @red@;
+@define-color destructive_fg_color @bg@;
+@define-color success_color @green@;
+@define-color warning_color @orange@;
+@define-color error_color @red@;
+
+@define-color window_bg_color @bg@;
+@define-color window_fg_color @fg@;
+@define-color view_bg_color @bg@;
+@define-color view_fg_color @fg@;
+@define-color headerbar_bg_color @bgDark@;
+@define-color headerbar_fg_color @fg@;
+@define-color headerbar_backdrop_color @bgDark@;
+@define-color headerbar_border_color @border@;
+@define-color headerbar_shade_color @border@;
+@define-color sidebar_bg_color @bgDark@;
+@define-color sidebar_fg_color @fg@;
+@define-color sidebar_backdrop_color @bgDark@;
+@define-color sidebar_border_color @border@;
+@define-color secondary_sidebar_bg_color @bgDark@;
+@define-color secondary_sidebar_fg_color @fg@;
+@define-color card_bg_color @bgHighlight@;
+@define-color card_fg_color @fg@;
+@define-color dialog_bg_color @bgHighlight@;
+@define-color dialog_fg_color @fg@;
+@define-color popover_bg_color @bgHighlight@;
+@define-color popover_fg_color @fg@;
+@define-color thumbnail_bg_color @bgHighlight@;
+@define-color thumbnail_fg_color @fg@;
+
+/* --- Compact, square layout ---------------------------------------------- */
+
+/* Square corners everywhere, like the rest of the desktop. */
+window, .background, headerbar, button, entry, textview, popover > contents,
+.card, list.boxed-list, row, menubutton > button, dropdown > button,
+combobox > button, spinbutton, switch, switch > slider, dialog, .dialog-sheet,
+sheet, toast, tooltip > box, scrollbar slider, .osd, .linked > * {
+  border-radius: 0;
+}
+
+/* Smaller buttons (Adwaita's are 34px tall with wide padding). */
+button {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 2px 8px;
+}
+button.image-button,
+button.flat.image-button,
+headerbar button {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 2px 4px;
+}
+button.circular,
+button.pill,
+button.suggested-action.pill {
+  border-radius: 0;
+  padding: 4px 12px;
+  min-height: 24px;
+}
+
+/* Thinner header bars. */
+headerbar {
+  min-height: 34px;
+  padding: 0 4px;
+}
+headerbar .title {
+  font-weight: normal;
+}
+
+/* Tighter lists, rows and entries. */
+row, row.activatable {
+  min-height: 30px;
+}
+.navigation-sidebar > row {
+  padding: 3px 8px;
+  margin: 0;
+}
+entry, spinbutton, textview {
+  min-height: 26px;
+}
+
+/* No drop shadows on cards and popovers. */
+.card, popover > contents {
+  box-shadow: none;
+  border: 1px solid @border@;
+}
+
+/* Thin, unobtrusive scrollbars. */
+scrollbar slider {
+  min-width: 4px;
+  min-height: 4px;
+}
