@@ -1,5 +1,5 @@
 {
-  description = "Avalanche configuration";
+  description = "NixOS configuration for avalanche (ThinkPad T14 Gen 2i)";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -23,74 +23,56 @@
   };
 
   outputs =
+    { self, nixpkgs, ... }@inputs:
+    let
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
+
+      # A NixOS system from a hosts/<name> folder. Every host can also boot as
+      # a test VM (modules/vm.nix).
+      mkHost =
+        path:
+        nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [
+            path
+            ./modules/vm.nix
+          ];
+        };
+
+      avalanche = self.nixosConfigurations.avalanche;
+    in
     {
-      self,
-      nixpkgs,
-      disko,
-      sops-nix,
-      home-manager,
-      zen-browser,
-    }:
-    {
-      nixosConfigurations.avalanche = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        modules = [
-          disko.nixosModules.disko
-          sops-nix.nixosModules.sops
-          home-manager.nixosModules.home-manager
-          { home-manager.sharedModules = [ zen-browser.homeModules.beta ]; }
-          ./hosts/avalanche
+      nixosConfigurations = {
+        avalanche = mkHost ./hosts/avalanche;
+      };
+
+      # `nix run .#<host>-vm` for every host.
+      apps.${system} = nixpkgs.lib.mapAttrs' (name: host: {
+        name = "${name}-vm";
+        value = {
+          type = "app";
+          program = "${host.config.system.build.vm}/bin/run-${host.config.networking.hostName}-vm";
+          meta.description = "Boot ${name} in a QEMU test VM";
+        };
+      }) self.nixosConfigurations;
+
+      # Tools for working on this repo: `nix develop` or `nix-shell`.
+      devShells.${system}.default = pkgs.mkShell {
+        packages = with pkgs; [
+          nh
+          sops
+          age-plugin-yubikey
+          ssh-to-age
+          nixos-anywhere
+          yubikey-manager
+          nixfmt
         ];
       };
 
-      # `nix fmt` formats every .nix file in the repo with nixfmt (the same
-      # formatter VS Code uses on save).
-      formatter.x86_64-linux = nixpkgs.legacyPackages.x86_64-linux.nixfmt-tree;
+      formatter.${system} = pkgs.nixfmt-tree;
 
-      # Run with `nix flake check`. Also run by CI (.github/workflows/check.yml).
-      # nixosConfigurations are evaluated by `nix flake check` automatically;
-      # these add checks that need building.
-      checks.x86_64-linux =
-        let
-          avalanche = self.nixosConfigurations.avalanche;
-          pkgs = avalanche.pkgs;
-        in
-        {
-          # niri's own validator, run on the config.kdl home-manager generates.
-          avalanche-niri-config =
-            pkgs.runCommand "avalanche-niri-config"
-              {
-                nativeBuildInputs = [ pkgs.niri ];
-              }
-              ''
-                niri validate -c ${
-                  avalanche.config.home-manager.users.voidmethod.xdg.configFile."niri/config.kdl".source
-                }
-                touch $out
-              '';
-
-          # keyd's own validator, run on the generated /etc/keyd/default.conf.
-          avalanche-keyd-config =
-            pkgs.runCommand "avalanche-keyd-config"
-              {
-                nativeBuildInputs = [ pkgs.keyd ];
-              }
-              ''
-                keyd check ${avalanche.config.environment.etc."keyd/default.conf".source}
-                touch $out
-              '';
-
-          # Every .nix file is formatted with nixfmt (`nix fmt` fixes it).
-        formatting = pkgs.runCommand "formatting" {
-          nativeBuildInputs = [ pkgs.nixfmt ];
-        } ''
-          cd ${self}
-          find . -name '*.nix' -exec nixfmt --check {} +
-          touch $out
-        '';
-
-        # The extra ACPI tables compile.
-          avalanche-acpi-tables = avalanche.config.system.build.acpiOverrideTables;
-        };
+      # `nix flake check` evaluates every system and builds these. CI runs it too.
+      checks.${system} = import ./checks.nix { inherit self pkgs avalanche; };
     };
 }

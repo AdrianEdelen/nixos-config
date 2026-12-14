@@ -7,7 +7,7 @@
  * so every temperature read fails with AE_NOT_FOUND. The return value is unused,
  * so a no-op method is enough to let _TMP complete.
  *
- * Loaded as an additional table via the initrd (see acpi-override.nix).
+ * Loaded as an additional table via the initrd (see default.nix).
  */
 DefinitionBlock ("", "SSDT", 2, "NIXOS", "DDNTSTUB", 0x00000001)
 {

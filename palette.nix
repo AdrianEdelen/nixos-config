@@ -1,10 +1,6 @@
-# Eldritch "Abyss" (the darker official variant) as the desktop palette.
-# Source: https://github.com/eldritch-theme/eldritch (Abyss table) and
-# eldritch.nvim's `darker` palette. The `bright*` colors are the regular
-# Eldritch (Cthulhu) values, used for terminal brights and highlights.
-#
-# Used by kitty, fuzzel, niri, waybar, swaync, hyprlock and swayosd.
-# Values are "#rrggbb"; `strip` gives "rrggbb" for apps that want no '#'.
+# Eldritch Abyss (https://github.com/eldritch-theme/eldritch). The bright*
+# colours are regular Eldritch, for terminal brights and highlights.
+# Values are "#rrggbb"; `strip` drops the '#'.
 rec {
   bg = "#171928"; # Void Black: main background
   bgDark = "#0f101a"; # darker panels

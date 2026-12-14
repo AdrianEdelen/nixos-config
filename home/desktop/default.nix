@@ -1,8 +1,5 @@
-# Desktop pieces around niri: bar (waybar.nix), notifications + control panel
-# (swaync), lock screen (hyprlock), idle/suspend handling (hypridle),
-# volume/brightness popups (swayosd), clipboard history (cliphist), wallpaper
-# and the admin-password prompt (polkit agent). All run as systemd user
-# services tied to the niri session, except the wallpaper (spawned by niri).
+# Everything around niri. These run as systemd user services tied to the
+# niri session; the wallpaper is started by niri itself.
 {
   pkgs,
   palette,
@@ -18,13 +15,11 @@
     swaybg
     playerctl
     wl-clipboard
-    bluetui # Bluetooth TUI (bar: click the Bluetooth icon)
-    wiremix # audio mixer TUI (bar: click the volume)
+    bluetui
+    wiremix
   ];
 
-  # Notifications and the control panel (Mod+S or the bell in the bar):
-  # do-not-disturb, now playing with album art, volume and brightness
-  # sliders, and notification history.
+  # Notifications and control panel (Mod+S, or the bell in the bar).
   services.swaync = {
     enable = true;
     settings = {
@@ -80,7 +75,7 @@
       + builtins.readFile ./swaync.css;
   };
 
-  # Volume/brightness popups. niri's media keys call swayosd-client.
+  # Volume/brightness popups for the media keys.
   services.swayosd = {
     enable = true;
     stylePath = pkgs.writeText "swayosd.css" (
@@ -110,8 +105,7 @@
     );
   };
 
-  # Lock screen. Super+Alt+L, the power menu, idle and suspend all lock
-  # through `loginctl lock-session`, which hypridle turns into hyprlock.
+  # Everything locks through `loginctl lock-session`; hypridle runs hyprlock.
   programs.hyprlock = {
     enable = true;
     settings = with palette; {
@@ -170,8 +164,7 @@
     };
   };
 
-  # Idle: lock after 10 min, screen off after 11. Also locks before suspend
-  # (including closing the lid).
+  # Lock after 10 min idle, screen off after 11, lock before suspend.
   services.hypridle = {
     enable = true;
     settings = {
@@ -194,12 +187,43 @@
     };
   };
 
-  # Clipboard history (Mod+Ctrl+V picks an entry with fuzzel).
   services.cliphist.enable = true;
 
   # Media keys control the most recently active player.
   services.playerctld.enable = true;
 
-  # Password prompts for apps that need admin rights.
   services.polkit-gnome.enable = true;
+
+  # Launcher, also used for the clipboard, power and VPN menus.
+  programs.fuzzel = {
+    enable = true;
+    settings = with palette; {
+      main = {
+        font = "${monoFont.name}:size=${toString monoFont.size}";
+        prompt = "'› '";
+        icons-enabled = false;
+        width = 50;
+        lines = 12;
+        horizontal-pad = 16;
+        vertical-pad = 10;
+        inner-pad = 6;
+      };
+      border = {
+        width = 1;
+        radius = 0;
+      };
+      colors = {
+        background = "${strip bg}cc"; # niri blurs behind it
+        text = "${strip fg}ff";
+        prompt = "${strip accent}ff";
+        placeholder = "${strip comment}ff";
+        input = "${strip fg}ff";
+        match = "${strip green}ff";
+        selection = "${strip currentLine}ff";
+        selection-text = "${strip fg}ff";
+        selection-match = "${strip brightGreen}ff";
+        border = "${strip accent}ff";
+      };
+    };
+  };
 }

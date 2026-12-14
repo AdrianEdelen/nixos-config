@@ -1,7 +1,7 @@
 /* GTK4 / libadwaita apps (Alpaca and other GNOME-style apps): Eldritch
  * Abyss colors and a compact, square layout instead of Adwaita's large
  * rounded controls. libadwaita ignores GTK themes but loads this file.
- * @name@ placeholders are filled from palette.nix (gtk.gtk4.extraCss in home.nix). */
+ * @name@ placeholders are filled from palette.nix (gtk.gtk4.extraCss in home/theme.nix). */
 
 /* --- Colors (libadwaita's named colors) ---------------------------------- */
 
