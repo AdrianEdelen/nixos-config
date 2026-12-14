@@ -13,6 +13,7 @@
     ../../modules/yubikey.nix
     ../../modules/ssh.nix
     ../../modules/ai.nix
+    ../../modules/notes.nix
   ];
 
   networking.hostName = "avalanche";
@@ -36,6 +37,11 @@
     "qwen2.5-coder:3b"
   ];
   custom.localAi.shellModel = "qwen2.5-coder:3b";
+
+  custom.notes = {
+    user = "voidmethod";
+    repo = "git@github.com:AdrianEdelen/notes.git";
+  };
 
   # BIOS/EC/SSD firmware from LVFS: `fwupdmgr refresh && fwupdmgr update`.
   services.fwupd.enable = true;

@@ -73,6 +73,8 @@ in
       loadModels = cfg.models;
     };
 
+    virtualisation.vmVariant.services.ollama.loadModels = lib.mkForce [ ];
+
     environment.variables.OLLAMA_HOST = "127.0.0.1:${toString cfg.port}";
     environment.systemPackages = [ pkgs.alpaca ];
 
