@@ -14,7 +14,5 @@ jobs:
 
       - uses: cachix/install-nix-action@v31
 
-      # Evaluates nixosConfigurations.avalanche and builds the checks in flake.nix
-      # (niri and keyd config validation, ACPI table compile, nixfmt formatting).
       - name: nix flake check
         run: nix flake check --print-build-logs

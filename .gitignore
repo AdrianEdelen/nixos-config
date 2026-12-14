@@ -1,2 +1,4 @@
 result
-avalanche-vm.qcow2
+
+# Test VM disks (nix run .#<host>-vm)
+*.qcow2

@@ -1,9 +1,6 @@
-# Waybar: a thin floating top bar, styled in ./waybar.css.
-# Runs as a systemd user service started with the niri session.
 { pkgs, palette, ... }:
 
 let
-  # Power menu: lock / suspend / log out / reboot / shut down, via fuzzel.
   powermenu = pkgs.writeShellScript "powermenu" ''
     choice=$(printf 'lock\nsuspend\nlogout\nreboot\nshutdown\n' \
       | ${pkgs.fuzzel}/bin/fuzzel --dmenu --prompt 'power › ' --lines 5 --width 20)
@@ -16,8 +13,7 @@ let
     esac
   '';
 
-  # VPN status for the bar: name and tunnel IP of the active NetworkManager
-  # VPN or WireGuard connection, as Waybar JSON.
+  # Name and tunnel IP of the active NetworkManager VPN/WireGuard connection.
   vpnStatus = pkgs.writeShellApplication {
     name = "vpn-status";
     runtimeInputs = [
@@ -38,8 +34,7 @@ let
     '';
   };
 
-  # VPN picker: lists NetworkManager VPN/WireGuard connections in fuzzel and
-  # toggles the chosen one, then refreshes the bar module.
+  # Toggle a VPN from fuzzel, then refresh the bar module (signal 8).
   vpnMenu = pkgs.writeShellApplication {
     name = "vpn-menu";
     runtimeInputs = [
@@ -106,7 +101,6 @@ in
       };
 
       "niri/workspaces" = {
-        # Named workspaces show their name, the rest their number.
         format = "{value}";
       };
 
@@ -122,7 +116,6 @@ in
         separate-outputs = true;
       };
 
-      # Now playing (any MPRIS player: Zen, Spotify, mpv, ...).
       mpris = {
         format = "󰎆 {artist} - {title}";
         format-paused = "󰏤 {artist} - {title}";
@@ -157,8 +150,6 @@ in
         on-click = "kitty --class floating-tui -e nmtui";
       };
 
-      # Active VPN and its tunnel IP (the address inside the VPN, not your
-      # public IP). Click to connect, switch or disconnect.
       "custom/vpn" = {
         exec = "${vpnStatus}/bin/vpn-status";
         return-type = "json";
@@ -212,7 +203,6 @@ in
         ];
       };
 
-      # Notification bell; click opens swaync's panel (media, sliders, history).
       "custom/notifications" = {
         exec = "swaync-client -swb";
         return-type = "json";
