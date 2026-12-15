@@ -47,3 +47,7 @@ Already on the NixOS TODO and still the more important items: hardcoded `voidmet
 - [ ] `programs.direnv.enable` with `nix-direnv.enable` in home-manager, plus an `.envrc` (`use flake`) in this repo. Loads the dev shell on `cd`; nix-direnv keeps it as a GC root so `nh clean` doesn't drop it.
 
 Approach for the rest of the system (from the same discussion): install what's used everywhere or needs system integration (services, drivers, udev, Steam: a NixOS module), give each project its own flake devShell + direnv, and use `nix run` / comma for one-off tools. Editor setups per task fit `programs.vscode.profiles.<name>`, not shells.
+
+## 4. Additions
+
+- [x] fastfetch (`home/cli.nix`): small NixOS logo, compact module list, keys and title coloured by ANSI name so they follow the palette through kitty/console. Not run at shell start; type `fastfetch`.
