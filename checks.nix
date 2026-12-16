@@ -3,6 +3,8 @@
   self,
   pkgs,
   avalanche,
+  pineapple,
+  pkgsStable,
 }:
 
 {
@@ -23,6 +25,10 @@
     find . -name '*.nix' -exec nixfmt --check {} +
     touch $out
   '';
+
+  pineapple = pineapple.config.system.build.toplevel;
+
+  media-share = pkgsStable.testers.runNixOSTest ./tests/media-share.nix;
 
   acpi-tables = avalanche.config.system.build.acpiOverrideTables;
 }

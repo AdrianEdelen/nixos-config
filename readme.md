@@ -1,6 +1,6 @@
 # nixos-config
 
-NixOS on avalanche (ThinkPad T14 Gen 2i) with niri, managed as a flake. Usage notes (commands, shortcuts, install and secrets procedures, TODO) live in a private notes vault, not here.
+NixOS machines, managed as a flake: avalanche (ThinkPad T14 Gen 2i, niri desktop, unstable) and pineapple (home server VM, stable). Usage notes (commands, shortcuts, install and secrets procedures, TODO) live in a private notes vault, not here.
 
 ## Layout
 
@@ -9,8 +9,10 @@ NixOS on avalanche (ThinkPad T14 Gen 2i) with niri, managed as a flake. Usage no
 | `flake.nix` | Inputs, systems, per-host VM apps, dev shell, formatter, checks |
 | `checks.nix` | Validation builds run by `nix flake check` |
 | `hosts/avalanche/` | This machine only: disk layout, hardware scan, ACPI fix, boot, and its settings for the modules |
-| `modules/` | System features, each imported by name from a host: `nix-settings.nix`, `voidmethod.nix`, `niri.nix`, `yubikey.nix`, `ssh.nix`, `ai.nix`, `notes.nix`; `vm.nix` is added to every host |
+| `hosts/pineapple/` | Home server VM: disk layout, access, media share, self-update from `main` |
+| `modules/` | System features, each imported by name from a host: `nix-settings.nix`, `voidmethod.nix`, `niri.nix`, `yubikey.nix`, `ssh.nix`, `ai.nix`, `notes.nix`, `media-share.nix`; `vm.nix` is added to every host |
 | `home/` | home-manager for `voidmethod`: theme, shell, git, apps, VS Code, niri, bar and desktop services |
+| `tests/` | NixOS VM tests, run by `nix flake check` |
 | `palette.nix` | Eldritch colours, shared by the console, niri and every themed app |
 | `ssh/known_hosts` | Trusted server host keys, shared by every host |
 | `secrets.yaml` | sops-encrypted secrets, readable with either YubiKey or the host's SSH key |

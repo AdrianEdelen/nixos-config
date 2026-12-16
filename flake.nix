@@ -1,8 +1,10 @@
 {
-  description = "NixOS configuration for avalanche (ThinkPad T14 Gen 2i)";
+  description = "NixOS configurations";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    # Servers follow the stable release.
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -23,7 +25,12 @@
   };
 
   outputs =
-    { self, nixpkgs, ... }@inputs:
+    {
+      self,
+      nixpkgs,
+      nixpkgs-stable,
+      ...
+    }@inputs:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
@@ -31,8 +38,8 @@
       # A NixOS system from a hosts/<name> folder. Every host can also boot as
       # a test VM (modules/vm.nix).
       mkHost =
-        path:
-        nixpkgs.lib.nixosSystem {
+        channel: path:
+        channel.lib.nixosSystem {
           specialArgs = { inherit inputs; };
           modules = [
             path
@@ -44,7 +51,8 @@
     in
     {
       nixosConfigurations = {
-        avalanche = mkHost ./hosts/avalanche;
+        avalanche = mkHost nixpkgs ./hosts/avalanche;
+        pineapple = mkHost nixpkgs-stable ./hosts/pineapple;
       };
 
       # `nix run .#<host>-vm` for every host.
@@ -73,6 +81,10 @@
       formatter.${system} = pkgs.nixfmt-tree;
 
       # `nix flake check` evaluates every system and builds these. CI runs it too.
-      checks.${system} = import ./checks.nix { inherit self pkgs avalanche; };
+      checks.${system} = import ./checks.nix {
+        inherit self pkgs avalanche;
+        inherit (self.nixosConfigurations) pineapple;
+        pkgsStable = nixpkgs-stable.legacyPackages.${system};
+      };
     };
 }
