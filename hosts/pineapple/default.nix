@@ -9,6 +9,7 @@
   imports = [
     inputs.disko.nixosModules.disko
     ./disko.nix
+    ./gatus.nix
     ../../modules/nix-settings.nix
     ../../modules/ssh.nix
     ../../modules/media-share.nix

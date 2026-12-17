@@ -30,5 +30,7 @@
 
   media-share = pkgsStable.testers.runNixOSTest ./tests/media-share.nix;
 
+  gatus = pkgsStable.testers.runNixOSTest ./tests/gatus.nix;
+
   acpi-tables = avalanche.config.system.build.acpiOverrideTables;
 }
