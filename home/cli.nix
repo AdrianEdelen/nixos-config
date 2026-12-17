@@ -9,6 +9,10 @@
         position = "anywhere";
         function = "last_history_item";
       };
+      # VPN to home. No hole punching: go through the VPS, which keeps the home
+      # address private. DNS stays with Proton.
+      home-on = "sudo pangolin up --holepunch=false --override-dns=false";
+      home-off = "sudo pangolin down";
     };
     functions.last_history_item = "echo $history[1]";
   };
