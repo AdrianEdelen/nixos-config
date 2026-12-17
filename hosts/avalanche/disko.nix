@@ -23,6 +23,7 @@
                 type = "luks";
                 name = "cryptroot";
                 settings.allowDiscards = true;
+                settings.crypttabExtraOpts = [ "fido2-device=auto" ];
                 # Only read while installing; you type the passphrase at boot.
                 passwordFile = "/tmp/secret.key";
                 content = {
