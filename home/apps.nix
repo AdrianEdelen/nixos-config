@@ -20,6 +20,8 @@ in
     (withKeyring protonmail-desktop "proton-mail")
     (withKeyring proton-pass "proton-pass")
     (withKeyring fluxer-bin "fluxer-bin")
+    proton-vpn
+    pangolin-cli # VPN to home: `sudo pangolin up`
   ];
 
   # "beta" is Zen's regular release channel.

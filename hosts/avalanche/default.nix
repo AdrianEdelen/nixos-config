@@ -26,6 +26,8 @@
   sops.age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
   networking.networkmanager.enable = true;
+  # Strict filtering drops replies that arrive through a full-tunnel VPN.
+  networking.firewall.checkReversePath = "loose";
   hardware.bluetooth.enable = true;
   services.upower.enable = true;
   services.power-profiles-daemon.enable = true;

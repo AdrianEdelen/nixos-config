@@ -26,6 +26,7 @@
     settings."*" = {
       IdentityFile = [
         "~/.ssh/id_ed25519_sk_avalanche"
+        "~/.ssh/id_ed25519_sk_rk_avalanche" # the name `ssh-keygen -K` gives it
         "~/.ssh/id_ed25519_sk_rk_yubikey-1"
         "~/.ssh/id_ed25519_sk_rk_yubikey-2"
       ];
