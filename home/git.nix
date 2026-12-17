@@ -39,7 +39,7 @@
   };
 
   #tells sops which yubikeys it can use
-  xdg.configFile."sops/age/keys.txt" = ''
+  xdg.configFile."sops/age/keys.txt".text = ''
     # avalanche
     AGE-PLUGIN-YUBIKEY-1UTQGXQ5ZQ9KSFVGP8HLZ49AEPXL647UTE2J7PW6ZAQ8YTHDRAM36E2YFDMCAXJ6ZERL
     AGE-PLUGIN-YUBIKEY-18HM5QQ5ZQY0PKYZ2K3K4SHRTJWZ47SK2AZM5KJ39VCTQJ8E8TEPZ9GXJK577ZVELYCN
