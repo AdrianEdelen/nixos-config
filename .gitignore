@@ -2,3 +2,4 @@ result
 
 # Test VM disks (nix run .#<host>-vm)
 *.qcow2
+.nixos-test-history

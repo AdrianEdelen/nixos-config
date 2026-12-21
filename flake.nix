@@ -1,11 +1,12 @@
 {
-  description = "NixOS configuration for avalanche (ThinkPad T14 Gen 2i)";
+  description = "NixOS configurations for avalanche and pineapple";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nixpkgs-stable.url = "github:NixOS/nixpkgs/nixos-26.05";
     disko = {
       url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs-stable";
     };
     sops-nix = {
       url = "github:Mic92/sops-nix";
@@ -23,41 +24,65 @@
   };
 
   outputs =
-    { self, nixpkgs, ... }@inputs:
+    {
+      self,
+      nixpkgs,
+      nixpkgs-stable,
+      ...
+    }@inputs:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      pkgsStable = nixpkgs-stable.legacyPackages.${system};
 
-      # A NixOS system from a hosts/<name> folder. Every host can also boot as
-      # a test VM (modules/vm.nix).
+      # Shared baseline modules applied to every host.
+      baseModules = [ ./modules/invariants.nix ];
+
+      avalancheModules = [
+        ./hosts/avalanche
+        ./modules/vm.nix
+      ]
+      ++ baseModules;
+
+      pineappleModules = [ ./hosts/pineapple ] ++ baseModules;
+
       mkHost =
-        path:
-        nixpkgs.lib.nixosSystem {
+        {
+          modules,
+          pkgsInput ? nixpkgs,
+        }:
+        pkgsInput.lib.nixosSystem {
           specialArgs = { inherit inputs; };
-          modules = [
-            path
-            ./modules/vm.nix
-          ];
+          inherit modules;
         };
 
       avalanche = self.nixosConfigurations.avalanche;
+      pineapple = self.nixosConfigurations.pineapple;
     in
     {
       nixosConfigurations = {
-        avalanche = mkHost ./hosts/avalanche;
+        avalanche = mkHost { modules = avalancheModules; };
+        pineapple = mkHost {
+          modules = pineappleModules;
+          pkgsInput = nixpkgs-stable;
+        };
       };
 
-      # `nix run .#<host>-vm` for every host.
-      apps.${system} = nixpkgs.lib.mapAttrs' (name: host: {
-        name = "${name}-vm";
-        value = {
+      # Interactive VM entry points.
+      apps.${system} = {
+        avalanche-vm = {
           type = "app";
-          program = "${host.config.system.build.vm}/bin/run-${host.config.networking.hostName}-vm";
-          meta.description = "Boot ${name} in a QEMU test VM";
+          program = "${avalanche.config.system.build.vm}/bin/run-${avalanche.config.networking.hostName}-vm";
+          meta.description = "Boot avalanche in a QEMU test VM";
         };
-      }) self.nixosConfigurations;
+        pineapple-vm = {
+          type = "app";
+          program = "${self.checks.${system}.pineapple-base.driverInteractive}/bin/nixos-test-driver";
+          meta.description = "Open pineapple's interactive test-driver VM REPL";
+        };
+      };
 
-      # Tools for working on this repo: `nix develop` or `nix-shell`.
+      # Tools for working on this repo: `nix develop`.
       devShells.${system}.default = pkgs.mkShell {
         packages = with pkgs; [
           nh
@@ -73,6 +98,16 @@
       formatter.${system} = pkgs.nixfmt-tree;
 
       # `nix flake check` evaluates every system and builds these. CI runs it too.
-      checks.${system} = import ./checks.nix { inherit self pkgs avalanche; };
+      checks.${system} = import ./checks.nix {
+        inherit
+          self
+          inputs
+          pkgs
+          pkgsStable
+          avalanche
+          pineapple
+          pineappleModules
+          ;
+      };
     };
 }

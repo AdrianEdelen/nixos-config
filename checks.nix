@@ -1,8 +1,12 @@
 # Validation builds for `nix flake check` (and CI).
 {
   self,
+  inputs,
   pkgs,
+  pkgsStable,
   avalanche,
+  pineapple,
+  pineappleModules,
 }:
 
 {
@@ -25,4 +29,13 @@
   '';
 
   acpi-tables = avalanche.config.system.build.acpiOverrideTables;
+
+  pineapple-toplevel = pineapple.config.system.build.toplevel;
+
+  pineapple-base = pkgsStable.testers.runNixOSTest (
+    import ./tests/pineapple-base.nix {
+      inherit inputs;
+      modules = pineappleModules;
+    }
+  );
 }

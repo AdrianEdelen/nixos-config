@@ -12,7 +12,7 @@ NixOS on avalanche (ThinkPad T14 Gen 2i) with niri, managed as a flake. Usage no
 | `modules/` | System features, each imported by name from a host: `nix-settings.nix`, `voidmethod.nix`, `niri.nix`, `yubikey.nix`, `ssh.nix`, `ai.nix`, `notes.nix`; `vm.nix` is added to every host |
 | `home/` | home-manager for `voidmethod`: theme, shell, git, apps, VS Code, niri, bar and desktop services |
 | `palette.nix` | Eldritch colours, shared by the console, niri and every themed app |
-| `ssh/known_hosts` | Trusted server host keys, shared by every host |
+| `modules/ssh.nix` | Trusted server host keys, shared by every host |
 | `secrets.yaml` | sops-encrypted secrets, readable with either YubiKey or the host's SSH key |
 
 ## Working on it

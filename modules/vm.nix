@@ -1,7 +1,7 @@
-# Lets any host boot in QEMU for testing: `nix run .#<host>-vm`.
-# Added to every host by mkHost in flake.nix. Only affects the VM build, never
-# the real system. Modules with hardware- or secret-specific settings override
-# them for the VM themselves (virtualisation.vmVariant).
+# Lets avalanche boot in QEMU for testing: `nix run .#avalanche-vm`.
+# Only affects the VM build, never the real system. Modules with hardware- or
+# secret-specific settings override them for the VM themselves
+# (virtualisation.vmVariant).
 # The VM's disk is <hostname>.qcow2 in the current folder; delete it to start fresh.
 { pkgs, ... }:
 
