@@ -6,6 +6,7 @@
   name = "pineapple-base";
 
   node.specialArgs = { inherit inputs; };
+  # Required because hosts/pineapple sets nixpkgs.hostPlatform explicitly.
   node.pkgsReadOnly = false;
 
   nodes.pineapple = {

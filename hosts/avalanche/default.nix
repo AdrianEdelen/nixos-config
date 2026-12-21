@@ -19,6 +19,12 @@
   networking.hostName = "avalanche";
   time.timeZone = "America/New_York";
 
+  # Re-check GitHub refs on every fetch so `nh os switch` right after a push
+  # builds that push.
+  nix.settings.tarball-ttl = 0;
+  nixpkgs.config.allowUnfree = true;
+  programs.nh.flake = "github:AdrianEdelen/nixos-config";
+
   boot.loader.systemd-boot.enable = true;
   boot.loader.systemd-boot.configurationLimit = 10;
   boot.loader.efi.canTouchEfiVariables = true;
