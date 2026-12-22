@@ -1,68 +1,21 @@
-{
-  inputs,
-  lib,
-  pkgs,
-  ...
-}:
-
+# Core infra / trusted server (pure native NixOS — no Podman/untrusted apps).
 {
   imports = [
-    inputs.disko.nixosModules.disko
-    ./disko.nix
-    ../../modules/nix-settings.nix
-    ../../modules/ssh.nix
+    ../../modules/server.nix
+    ../../modules/server-disko.nix
+    ./services/gatus.nix
   ];
-
-  nixpkgs.hostPlatform = "x86_64-linux";
 
   networking.hostName = "pineapple";
-  networking.useDHCP = lib.mkDefault true;
-  time.timeZone = "America/New_York";
 
-  boot.loader.systemd-boot.enable = true;
-  boot.loader.systemd-boot.configurationLimit = 10;
-  boot.loader.efi.canTouchEfiVariables = true;
-  boot.initrd.availableKernelModules = [
-    "virtio_pci"
-    "virtio_scsi"
-    "virtio_blk"
-    "sd_mod"
-    "ahci"
-    "xhci_pci"
-    "usbhid"
-  ];
-
-  zramSwap = {
-    enable = true;
-    memoryPercent = 50;
-  };
-
-  # Proxmox guest: clean ACPI shutdowns and filesystem freeze for snapshots.
-  services.qemuGuest.enable = true;
-
-  # Key-only access via YubiKey FIDO2 resident keys (excludes avalanche's key).
-  users.mutableUsers = false;
-  users.users.voidmethod = {
-    isNormalUser = true;
-    extraGroups = [ "wheel" ];
-    openssh.authorizedKeys.keys = (import ../../modules/ssh-keys.nix).yubikeys;
-  };
-  security.sudo.wheelNeedsPassword = false;
-
-  services.openssh = {
-    enable = true;
-    settings = {
-      PasswordAuthentication = false;
-      KbdInteractiveAuthentication = false;
-      PermitRootLogin = "no";
-    };
-  };
-
-  # Minimal break-glass base tooling; interactive user tools belong per-user.
-  environment.systemPackages = with pkgs; [
-    git
-    vim
-    curl
+  # Local VM SSH: ssh -p 2222 voidmethod@127.0.0.1
+  virtualisation.vmVariant.virtualisation.forwardPorts = [
+    {
+      from = "host";
+      host.address = "127.0.0.1";
+      host.port = 2222;
+      guest.port = 22;
+    }
   ];
 
   system.stateVersion = "26.05";

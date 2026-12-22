@@ -1,5 +1,5 @@
 {
-  description = "NixOS configurations for avalanche and pineapple";
+  description = "NixOS configurations for avalanche, pineapple, and totem";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
@@ -35,16 +35,16 @@
       pkgs = nixpkgs.legacyPackages.${system};
       pkgsStable = nixpkgs-stable.legacyPackages.${system};
 
-      # Shared baseline modules applied to every host.
+      # Shared baseline modules enforced on every host by mkHost.
       baseModules = [ ./modules/invariants.nix ];
 
       avalancheModules = [
         ./hosts/avalanche
         ./modules/vm.nix
-      ]
-      ++ baseModules;
+      ];
 
-      pineappleModules = [ ./hosts/pineapple ] ++ baseModules;
+      pineappleModules = [ ./hosts/pineapple ];
+      totemModules = [ ./hosts/totem ];
 
       mkHost =
         {
@@ -53,11 +53,12 @@
         }:
         pkgsInput.lib.nixosSystem {
           specialArgs = { inherit inputs; };
-          inherit modules;
+          modules = modules ++ baseModules;
         };
 
       avalanche = self.nixosConfigurations.avalanche;
       pineapple = self.nixosConfigurations.pineapple;
+      totem = self.nixosConfigurations.totem;
     in
     {
       nixosConfigurations = {
@@ -66,21 +67,21 @@
           modules = pineappleModules;
           pkgsInput = nixpkgs-stable;
         };
+        totem = mkHost {
+          modules = totemModules;
+          pkgsInput = nixpkgs-stable;
+        };
       };
 
-      # Interactive VM entry points.
-      apps.${system} = {
-        avalanche-vm = {
+      # Interactive QEMU VM entry points: `nix run .#<host>-vm` for every host.
+      apps.${system} = nixpkgs.lib.mapAttrs' (name: host: {
+        name = "${name}-vm";
+        value = {
           type = "app";
-          program = "${avalanche.config.system.build.vm}/bin/run-${avalanche.config.networking.hostName}-vm";
-          meta.description = "Boot avalanche in a QEMU test VM";
+          program = "${host.config.system.build.vm}/bin/run-${host.config.networking.hostName}-vm";
+          meta.description = "Boot ${name} in a QEMU test VM";
         };
-        pineapple-vm = {
-          type = "app";
-          program = "${self.checks.${system}.pineapple-base.driverInteractive}/bin/nixos-test-driver";
-          meta.description = "Open pineapple's interactive test-driver VM REPL";
-        };
-      };
+      }) self.nixosConfigurations;
 
       # Tools for working on this repo: `nix develop`.
       devShells.${system}.default = pkgs.mkShell {
@@ -92,6 +93,7 @@
           nixos-anywhere
           yubikey-manager
           nixfmt
+          nix-prefetch-docker
         ];
       };
 
@@ -106,8 +108,10 @@
           pkgsStable
           avalanche
           pineapple
-          pineappleModules
+          totem
           ;
+        pineappleModules = pineappleModules ++ baseModules;
+        totemModules = totemModules ++ baseModules;
       };
     };
 }

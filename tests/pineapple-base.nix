@@ -1,6 +1,7 @@
-# Runtime VM test for the base pineapple host.
+# Boot smoke test for pineapple.
 # Runs headless in QEMU via `nix flake check` and CI.
-# Reuses the host module list from flake.nix so it cannot drift from mkHost.
+# Policy lives in modules/invariants.nix; this only checks that the system
+# boots cleanly with zero failed systemd units.
 { inputs, modules }:
 {
   name = "pineapple-base";

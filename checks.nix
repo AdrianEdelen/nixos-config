@@ -6,7 +6,9 @@
   pkgsStable,
   avalanche,
   pineapple,
+  totem,
   pineappleModules,
+  totemModules,
 }:
 
 {
@@ -36,6 +38,15 @@
     import ./tests/pineapple-base.nix {
       inherit inputs;
       modules = pineappleModules;
+    }
+  );
+
+  totem-toplevel = totem.config.system.build.toplevel;
+
+  totem-base = pkgsStable.testers.runNixOSTest (
+    import ./tests/totem-base.nix {
+      inherit inputs;
+      modules = totemModules;
     }
   );
 }
