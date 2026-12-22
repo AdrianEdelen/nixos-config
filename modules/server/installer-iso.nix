@@ -10,6 +10,9 @@
 
   networking.hostName = "nixos-installer";
 
+  # Silences the 26.05 warning from installation-cd-minimal.nix's ZFS support.
+  boot.zfs.forceImportRoot = false;
+
   users.users.root.openssh.authorizedKeys.keys = config.custom.ssh.yubikeys;
 
   services = {
