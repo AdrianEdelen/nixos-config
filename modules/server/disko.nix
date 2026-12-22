@@ -41,6 +41,9 @@
                 "defaults"
                 "discard"
               ];
+              # Ensure /nix/persist exists before first boot; X-mount.mkdir only
+              # creates the bind target (/persist), not the source directory.
+              postMountHook = "mkdir -p /mnt/nix/persist";
             };
           };
         };

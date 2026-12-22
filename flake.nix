@@ -88,6 +88,14 @@
         };
       }) self.nixosConfigurations;
 
+      # On-demand installer ISO (`nix build .#installer-iso`). Lives under
+      # legacyPackages so `nix flake check` doesn't build a ~1 GB ISO on every CI run.
+      legacyPackages.${system}.installer-iso =
+        (nixpkgs-stable.lib.nixosSystem {
+          specialArgs = { inherit inputs; };
+          modules = [ ./modules/server/installer-iso.nix ];
+        }).config.system.build.isoImage;
+
       # Tools for working on this repo: `nix develop`.
       devShells.${system}.default = pkgs.mkShell {
         packages = with pkgs; [

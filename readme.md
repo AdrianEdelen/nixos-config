@@ -16,7 +16,7 @@ Usage notes (commands, shortcuts, install/secrets procedures, planning) live in 
 | `checks.nix` | Validation builds (`nixfmt`, `deadnix`, `statix`, `niri`, `keyd`, ACPI, server toplevels, VM tests) |
 | `hosts/<name>/` | Per-host composition, hardware/ACPI, and host-specific services |
 | `modules/core/` | Cross-host policy & shared plumbing (`invariants.nix`, `nix-settings.nix`, `ssh.nix`) |
-| `modules/server/` | Headless server baseline (`default.nix`, `disko.nix`, `appdata.nix`, `containers.nix`) |
+| `modules/server/` | Headless server baseline (`default.nix`, `disko.nix`, `appdata.nix`, `containers.nix`, `impermanence.nix`, `installer-iso.nix`) |
 | `modules/desktop/` | Workstation features (`niri.nix`, `voidmethod.nix`, `yubikey.nix`, `ai.nix`, `notes.nix`, `vm.nix`) |
 | `home/` | Home Manager desktop environment for `voidmethod` |
 | `tests/` | Headless `runNixOSTest` smoke/service checks |
@@ -32,4 +32,5 @@ Usage notes (commands, shortcuts, install/secrets procedures, planning) live in 
 | `nix fmt` | Formats every `.nix` file |
 | `nix run .#avalanche-vm` | Boots `avalanche` in QEMU with 3D graphics (`voidmethod` / `test`) |
 | `nix run .#pineapple-vm` / `.#totem-vm` | Boots headless server VM (`Ctrl-a x` exits); SSH with YubiKey on `127.0.0.1:2222` (`pineapple`) or `:2223` (`totem`) |
+| `nix build .#installer-iso` | Builds a reusable NixOS installer ISO with YubiKey SSH keys + `nixos-installer.local` mDNS |
 | `nh os switch` | On a host: build and switch to the latest commit (`nh os switch .` for a local checkout) |
