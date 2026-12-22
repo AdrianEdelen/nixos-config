@@ -1,0 +1,4 @@
+# Skip auto-generated nixos-generate-config output.
+ignore = [
+  "hosts/avalanche/hardware-configuration.nix",
+]

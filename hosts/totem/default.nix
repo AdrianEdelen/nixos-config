@@ -1,9 +1,9 @@
 # Media / downloads / untrusted app server (Podman OCI + media storage).
 {
   imports = [
-    ../../modules/server.nix
-    ../../modules/server-disko.nix
-    ../../modules/containers.nix
+    ../../modules/server
+    ../../modules/server/disko.nix
+    ../../modules/server/containers.nix
   ];
 
   networking.hostName = "totem";

@@ -16,7 +16,7 @@ let
   };
 
   # nixd reads the flake here for NixOS and home-manager option completion.
-  flakePath = "${config.home.homeDirectory}/Repositories/nixos-config";
+  flakePath = "${config.home.homeDirectory}/src/nixos-config";
 in
 {
   # Not the FHS variant: its sandbox sets "no new privileges", which breaks
@@ -38,11 +38,22 @@ in
         anthropic.claude-code
         eldritchVscode
         jnoortheen.nix-ide
+        pkief.material-icon-theme
         shd101wyy.markdown-preview-enhanced
       ];
       userSettings = {
         "workbench.colorTheme" = "Eldritch Dark";
-        "workbench.iconTheme" = "vs-seti";
+        "workbench.iconTheme" = "material-icon-theme";
+        "material-icon-theme.folders.associations" = {
+          hosts = "cluster";
+          core = "core";
+          server = "server";
+          desktop = "client";
+        };
+        "workbench.tree.indent" = 16;
+        "workbench.tree.renderIndentGuides" = "always";
+        "explorer.compactFolders" = false;
+        "git.blame.statusBarItem.enabled" = true;
         "editor.fontFamily" = monoFont.name;
         "terminal.integrated.fontFamily" = monoFont.name;
         "terminal.integrated.fontSize" = 13;

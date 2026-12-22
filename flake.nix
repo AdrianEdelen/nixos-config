@@ -35,12 +35,16 @@
       pkgs = nixpkgs.legacyPackages.${system};
       pkgsStable = nixpkgs-stable.legacyPackages.${system};
 
-      # Shared baseline modules enforced on every host by mkHost.
-      baseModules = [ ./modules/invariants.nix ];
+      # Shared core modules enforced on every host by mkHost.
+      baseModules = [
+        ./modules/core/invariants.nix
+        ./modules/core/nix-settings.nix
+        ./modules/core/ssh.nix
+      ];
 
       avalancheModules = [
         ./hosts/avalanche
-        ./modules/vm.nix
+        ./modules/desktop/vm.nix
       ];
 
       pineappleModules = [ ./hosts/pineapple ];
@@ -93,6 +97,8 @@
           nixos-anywhere
           yubikey-manager
           nixfmt
+          deadnix
+          statix
           nix-prefetch-docker
         ];
       };

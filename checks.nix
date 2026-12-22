@@ -30,6 +30,16 @@
     touch $out
   '';
 
+  deadnix = pkgs.runCommand "deadnix" { nativeBuildInputs = [ pkgs.deadnix ]; } ''
+    deadnix --fail --exclude ${self}/hosts/avalanche/hardware-configuration.nix ${self}
+    touch $out
+  '';
+
+  statix = pkgs.runCommand "statix" { nativeBuildInputs = [ pkgs.statix ]; } ''
+    statix check --config ${self}/statix.toml ${self}
+    touch $out
+  '';
+
   acpi-tables = avalanche.config.system.build.acpiOverrideTables;
 
   pineapple-toplevel = pineapple.config.system.build.toplevel;

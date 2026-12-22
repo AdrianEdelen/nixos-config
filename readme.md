@@ -1,26 +1,35 @@
 # nixos-config
 
-NixOS on avalanche (ThinkPad T14 Gen 2i) with niri, managed as a flake. Usage notes (commands, shortcuts, install and secrets procedures, TODO) live in a private notes vault, not here.
+Multi-host NixOS flake managing:
+
+- **`avalanche`** (`nixos-unstable`) — ThinkPad T14 Gen 2i desktop with niri.
+- **`pineapple`** (`nixos-26.05`) — Core infra / trusted server (native NixOS).
+- **`totem`** (`nixos-26.05`) — Media / downloads / untrusted app server (Podman OCI).
+
+Usage notes (commands, shortcuts, install/secrets procedures, planning) live in the private Obsidian vault, not here.
 
 ## Layout
 
 | Path | Contents |
 | --- | --- |
-| `flake.nix` | Inputs, systems, per-host VM apps, dev shell, formatter, checks |
-| `checks.nix` | Validation builds run by `nix flake check` |
-| `hosts/avalanche/` | This machine only: disk layout, hardware scan, ACPI fix, boot, and its settings for the modules |
-| `modules/` | System features, each imported by name from a host: `nix-settings.nix`, `voidmethod.nix`, `niri.nix`, `yubikey.nix`, `ssh.nix`, `ai.nix`, `notes.nix`; `vm.nix` is added to every host |
-| `home/` | home-manager for `voidmethod`: theme, shell, git, apps, VS Code, niri, bar and desktop services |
-| `palette.nix` | Eldritch colours, shared by the console, niri and every themed app |
-| `modules/ssh.nix` | Trusted server host keys, shared by every host |
-| `secrets.yaml` | sops-encrypted secrets, readable with either YubiKey or the host's SSH key |
+| `flake.nix` | Inputs, hosts (`mkHost` enforces `modules/core/*`), VM apps, dev shell, formatter, checks |
+| `checks.nix` | Validation builds (`nixfmt`, `deadnix`, `statix`, `niri`, `keyd`, ACPI, server toplevels, VM tests) |
+| `hosts/<name>/` | Per-host composition, hardware/ACPI, and host-specific services |
+| `modules/core/` | Cross-host policy & shared plumbing (`invariants.nix`, `nix-settings.nix`, `ssh.nix`) |
+| `modules/server/` | Headless server baseline (`default.nix`, `disko.nix`, `appdata.nix`, `containers.nix`) |
+| `modules/desktop/` | Workstation features (`niri.nix`, `voidmethod.nix`, `yubikey.nix`, `ai.nix`, `notes.nix`, `vm.nix`) |
+| `home/` | Home Manager desktop environment for `voidmethod` |
+| `tests/` | Headless `runNixOSTest` smoke/service checks |
+| `palette.nix` | Eldritch colours shared by console, niri, and themed desktop apps |
+| `secrets.yaml` | `sops`-encrypted secrets for `avalanche` |
 
 ## Working on it
 
 | Command | Does |
 | --- | --- |
-| `nix develop` | Shell with nh, sops (+ YubiKey plugin), ssh-to-age, nixos-anywhere, ykman, nixfmt |
-| `nix flake check` | Evaluates every system and runs `checks.nix`; CI runs it on pushes to `main` and on PRs |
+| `nix develop` | Shell with `nh`, `sops` (+ YubiKey plugin), `ssh-to-age`, `nixos-anywhere`, `ykman`, `nixfmt`, `deadnix`, `statix`, `nix-prefetch-docker` |
+| `nix flake check` | Evaluates every host and runs all checks in `checks.nix`; CI runs the same on pushes to `main` and PRs |
 | `nix fmt` | Formats every `.nix` file |
-| `nix run .#<host>-vm` | Boots a host in a QEMU test VM (user `voidmethod`, password `test`) |
-| `nh os switch` | On a host: build and switch to the latest commit on GitHub (`nh os switch .` for a local checkout) |
+| `nix run .#avalanche-vm` | Boots `avalanche` in QEMU with 3D graphics (`voidmethod` / `test`) |
+| `nix run .#pineapple-vm` / `.#totem-vm` | Boots headless server VM (`Ctrl-a x` exits); SSH with YubiKey on `127.0.0.1:2222` (`pineapple`) or `:2223` (`totem`) |
+| `nh os switch` | On a host: build and switch to the latest commit (`nh os switch .` for a local checkout) |

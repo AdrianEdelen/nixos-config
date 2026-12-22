@@ -1,8 +1,8 @@
 # Core infra / trusted server (pure native NixOS — no Podman/untrusted apps).
 {
   imports = [
-    ../../modules/server.nix
-    ../../modules/server-disko.nix
+    ../../modules/server
+    ../../modules/server/disko.nix
     ./services/gatus.nix
   ];
 
