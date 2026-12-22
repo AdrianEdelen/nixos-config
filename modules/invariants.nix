@@ -1,9 +1,12 @@
 # Cross-host eval-time invariants. Included for every host via mkHost in flake.nix
 # so invalid security/repeatability states fail before anything builds.
-{ config, ... }:
+{ config, lib, ... }:
 
 let
   ssh = config.services.openssh;
+  hasKeyAdmin = lib.any (
+    u: u.isNormalUser && (lib.elem "wheel" u.extraGroups) && u.openssh.authorizedKeys.keys != [ ]
+  ) (lib.attrValues config.users.users);
 in
 {
   assertions = [
@@ -28,8 +31,12 @@ in
       message = "SSH KbdInteractiveAuthentication must be false whenever sshd is enabled.";
     }
     {
-      assertion = !ssh.enable || ssh.settings.PermitRootLogin != "yes";
-      message = "SSH PermitRootLogin must not be \"yes\" whenever sshd is enabled.";
+      assertion = !ssh.enable || ssh.settings.PermitRootLogin == "no";
+      message = "SSH PermitRootLogin must be \"no\" whenever sshd is enabled.";
+    }
+    {
+      assertion = !ssh.enable || ssh.settings.PasswordAuthentication != false || hasKeyAdmin;
+      message = "SSH is key-only, so at least one normal user in wheel must have authorizedKeys.";
     }
     {
       assertion =
