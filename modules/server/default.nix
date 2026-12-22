@@ -11,6 +11,7 @@
   imports = [
     inputs.disko.nixosModules.disko
     ./appdata.nix
+    ./impermanence.nix
   ];
 
   nixpkgs.hostPlatform = "x86_64-linux";
@@ -82,9 +83,12 @@
   # Local interactive VM defaults (`nix run .#<host>-vm`).
   # Each host sets its own localhost-only SSH forward port so multiple VMs can
   # run side-by-side without colliding.
-  virtualisation.vmVariant.virtualisation = {
-    memorySize = 2048;
-    cores = 2;
-    graphics = false;
+  virtualisation.vmVariant = {
+    disko.enableConfig = false;
+    virtualisation = {
+      memorySize = 2048;
+      cores = 2;
+      graphics = false;
+    };
   };
 }

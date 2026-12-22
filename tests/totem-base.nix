@@ -1,20 +1,40 @@
-# Boot smoke test for totem.
+# Boot + impermanence cold-reboot test for totem.
 # Runs headless in QEMU via `nix flake check` and CI.
-# Policy lives in modules/invariants.nix; this checks clean boot, zero failed
-# systemd units, and Podman runtime readiness.
+# Policy lives in modules/core/invariants.nix; this checks clean boot, zero
+# failed units, tmpfs root wipe + /persist survival across reboot, and Podman.
 { inputs, modules }:
 {
   name = "totem-base";
 
   node.specialArgs = { inherit inputs; };
-  # Required because modules/server.nix sets nixpkgs.hostPlatform explicitly.
+  # Required because modules/server/default.nix sets nixpkgs.hostPlatform explicitly.
   node.pkgsReadOnly = false;
 
-  nodes.totem = {
-    imports = modules;
-    # nixosTest provides its own ephemeral rootfs; disko only partitions real disks.
-    disko.enableConfig = false;
-  };
+  nodes.totem =
+    { lib, ... }:
+    {
+      imports = modules;
+      # nixosTest uses virtualisation.fileSystems; simulate tmpfs `/` + ext4 `/persist`.
+      disko.enableConfig = false;
+      virtualisation = {
+        emptyDiskImages = [ 512 ];
+        fileSystems = {
+          "/" = lib.mkForce {
+            fsType = "tmpfs";
+            options = [
+              "size=1G"
+              "mode=755"
+            ];
+          };
+          "/persist" = {
+            device = "/dev/vdb";
+            fsType = "ext4";
+            autoFormat = true;
+            neededForBoot = true;
+          };
+        };
+      };
+    };
 
   testScript = builtins.readFile ./totem-base.py;
 }
