@@ -14,6 +14,23 @@ in
 {
   programs = {
     niri.enable = true;
+    # TEMPORARY: libinput 1.33.0's touchpad tap code hits an assertion
+    # (tp->tap.nfingers_down <= tp->nfingers_down) that aborts niri when a palm
+    # touch lifts back to hovering. Fixed in 1.33.1 (libinput#1396, !1574).
+    # Only niri gets the newer libinput, so nothing else rebuilds. Remove once
+    # nixos-unstable ships libinput >= 1.33.1.
+    niri.package =
+      assert lib.assertMsg (lib.versionOlder pkgs.libinput.version "1.33.1")
+        "nixpkgs has libinput >= 1.33.1 now: remove the niri.package override in modules/desktop/niri.nix";
+      pkgs.niri.override {
+        libinput = pkgs.libinput.overrideAttrs {
+          version = "1.33.1";
+          src = pkgs.fetchzip {
+            url = "https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.33.1/libinput-1.33.1.tar.gz";
+            hash = "sha256-LwAxnx+/nnWavsEXnmYxHkxHukm/wvupmS5enK2ShaA=";
+          };
+        };
+      };
     # home-manager's dconf settings (GTK dark mode) need this.
     dconf.enable = true;
   };
