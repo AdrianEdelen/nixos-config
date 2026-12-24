@@ -20,6 +20,7 @@ in
     (withKeyring protonmail-desktop "proton-mail")
     (withKeyring proton-pass "proton-pass")
     (withKeyring fluxer-bin "fluxer-bin")
+    (withKeyring antigravity-hub "antigravity") # Google's agent app; the editor is antigravity-ide
     proton-vpn
     pangolin-cli # VPN to home: `sudo pangolin up`
   ];

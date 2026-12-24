@@ -17,6 +17,7 @@
 
   home.packages = with pkgs; [
     claude-code
+    antigravity-cli # `agy`
     nixfmt
     yubikey-manager
     # Claude Agent SDK, driving the `claude` binary above. For TypeScript, pass
